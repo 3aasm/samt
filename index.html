@@ -3,11 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Samt Ai">
+    <meta name="theme-color" id="themeColorMeta" content="#0B0D10">
     <title>Samt Ai</title>
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png">
     <script>
         try {
             var _p = JSON.parse(localStorage.getItem("samt_ai_prefs_v3") || "{}");
-            if (_p && _p.theme === "light") document.documentElement.setAttribute("data-theme", "light");
+            if (_p && _p.theme === "light") {
+                document.documentElement.setAttribute("data-theme", "light");
+                var _tm = document.getElementById("themeColorMeta");
+                if (_tm) _tm.setAttribute("content", "#F6F5F1");
+            }
         } catch (e) {}
     </script>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2314171D'/%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect width='64' height='64' fill='white'/%3E%3Ccircle cx='22.3' cy='27.6' r='8.9' fill='black'/%3E%3Ccircle cx='41.7' cy='27.6' r='8.9' fill='black'/%3E%3Cpath d='M11.5 8.8C19.6 16.4 26.6 19.6 32 26.4C37.4 19.6 44.4 16.4 52.5 8.8V13C45 15.8 38.5 16.5 32 16.5C25.5 16.5 19 15.8 11.5 13Z' fill='white'/%3E%3Cpath d='M12.8 36.2C17.2 41.8 21.6 48.4 25.6 57.5L28 57.8C23.8 48 18.9 41 12.8 36.2Z' fill='black'/%3E%3Cpath d='M51.2 36.2C46.8 41.8 42.4 48.4 38.4 57.5L36 57.8C40.2 48 45.1 41 51.2 36.2Z' fill='black'/%3E%3Cpath d='M32 53.2L33.5 59H30.5Z' fill='black'/%3E%3Cpath d='M32 29.8L36.5 35.2L32 41.8L27.5 35.2Z' fill='black'/%3E%3C/mask%3E%3C/defs%3E%3Cpath mask='url(%23m)' d='M11.5 8.8C18.8 14 25.2 15.8 32 15.8C38.8 15.8 45.2 14 52.5 8.8C55.4 17.2 55.8 28.8 52.2 39.2C48.6 49.4 41 56 32 58.6C23 56 15.4 49.4 11.8 39.2C8.2 28.8 8.6 17.2 11.5 8.8Z' fill='%23ECEEF2'/%3E%3Cpath d='M32 31.6L34.8 35.2L32 39.8L29.2 35.2Z' fill='%23D99B52'/%3E%3Ccircle cx='22.3' cy='28.2' r='4.95' fill='%23D99B52'/%3E%3Ccircle cx='22.3' cy='28.2' r='2.45' fill='%230D0F14'/%3E%3Ccircle cx='23.8' cy='26.7' r='0.98' fill='white'/%3E%3Ccircle cx='41.7' cy='28.2' r='4.95' fill='%23D99B52'/%3E%3Ccircle cx='41.7' cy='28.2' r='2.45' fill='%230D0F14'/%3E%3Ccircle cx='43.2' cy='26.7' r='0.98' fill='white'/%3E%3C/svg%3E">
@@ -126,6 +138,10 @@
             --sidebar-w: 276px;
             --header-h: 58px;
             --content-max: 760px;
+            --sat: env(safe-area-inset-top, 0px);
+            --sab: env(safe-area-inset-bottom, 0px);
+            --sal: env(safe-area-inset-left, 0px);
+            --sar: env(safe-area-inset-right, 0px);
         }
 
         /* =====================================================================
@@ -137,14 +153,17 @@
         }
 
         html, body {
+            position: fixed;
+            inset: 0;
             margin: 0;
             padding: 0;
+            width: 100%;
             height: 100%;
-            height: 100dvh;
             font-family: var(--font-sans);
             background-color: var(--bg-base);
             color: var(--text-primary);
             overflow: hidden;
+            overscroll-behavior: none;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
             text-rendering: optimizeLegibility;
@@ -347,8 +366,8 @@
         }
 
         .sidebar-header {
-            height: var(--header-h);
-            padding: 0 14px;
+            height: calc(var(--header-h) + var(--sat));
+            padding: var(--sat) 14px 0;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -578,7 +597,7 @@
         }
 
         .sidebar-footer {
-            padding: 10px;
+            padding: 10px 10px calc(10px + var(--sab));
             border-top: 1px solid var(--border-subtle);
             display: flex;
             flex-direction: column;
@@ -616,8 +635,8 @@
         }
 
         .topbar {
-            height: var(--header-h);
-            padding: 0 12px;
+            height: calc(var(--header-h) + var(--sat));
+            padding: var(--sat) calc(12px + var(--sar)) 0 calc(12px + var(--sal));
             border-bottom: 1px solid var(--border-subtle);
             background: var(--bg-base);
             display: flex;
@@ -627,7 +646,7 @@
             flex-shrink: 0;
             z-index: 30;
         }
-        @media (min-width: 640px) { .topbar { padding: 0 20px; } }
+        @media (min-width: 640px) { .topbar { padding: var(--sat) 20px 0; } }
 
         .topbar-group {
             display: flex;
@@ -1374,12 +1393,12 @@
            COMPOSER DOCK (Tool Popover, Quiz/Summary Customizer, File Upload)
            ===================================================================== */
         .composer-dock {
-            padding: 6px 14px 14px;
+            padding: 6px 14px calc(14px + var(--sab));
             background: var(--bg-base);
             flex-shrink: 0;
             z-index: 25;
         }
-        @media (min-width: 640px) { .composer-dock { padding: 8px 28px 18px; } }
+        @media (min-width: 640px) { .composer-dock { padding: 8px 28px calc(18px + var(--sab)); } }
 
         .composer-inner {
             max-width: var(--content-max);
@@ -1814,8 +1833,8 @@
         }
 
         .dedicated-topbar {
-            height: 58px;
-            padding: 0 14px;
+            height: calc(58px + var(--sat));
+            padding: var(--sat) 14px 0;
             border-bottom: 1px solid var(--border-subtle);
             background: var(--bg-base);
             display: flex;
@@ -1824,9 +1843,9 @@
             gap: 10px;
             flex-shrink: 0;
         }
-        @media (min-width: 640px) { .dedicated-topbar { padding: 0 28px; } }
+        @media (min-width: 640px) { .dedicated-topbar { padding: var(--sat) 28px 0; } }
         @media (max-width: 440px) {
-            .dedicated-topbar { padding: 0 10px; gap: 6px; }
+            .dedicated-topbar { padding: var(--sat) 10px 0; gap: 6px; }
             .dedicated-topbar .btn { padding: 0 9px; font-size: 11.5px; gap: 5px; height: 34px; }
         }
 
@@ -5079,6 +5098,8 @@ ${sourceSection}
         function applyTheme(theme, notify = false) {
             prefs.theme = theme === "light" ? "light" : "dark";
             document.documentElement.setAttribute("data-theme", prefs.theme);
+            const tm = document.getElementById("themeColorMeta");
+            if (tm) tm.setAttribute("content", prefs.theme === "light" ? "#F6F5F1" : "#0B0D10");
             const btn = document.getElementById("themeToggleBtn");
             if (btn) {
                 btn.innerHTML = prefs.theme === "dark" ? DEV_ICONS.sun : DEV_ICONS.moon;
