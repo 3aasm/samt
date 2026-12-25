@@ -139,6 +139,7 @@
             --header-h: 58px;
             --content-max: 760px;
             --app-h: 100%;
+            --app-top: 0px;
             --sat: env(safe-area-inset-top, 0px);
             --sab: env(safe-area-inset-bottom, 0px);
             --sal: env(safe-area-inset-left, 0px);
@@ -166,7 +167,7 @@
 
         body {
             position: fixed;
-            top: 0;
+            top: var(--app-top, 0px);
             left: 0;
             right: 0;
             margin: 0;
@@ -1411,6 +1412,10 @@
             background: var(--bg-base);
             flex-shrink: 0;
             z-index: 25;
+        }
+        body.is-keyboard-open .composer-dock {
+            padding-top: 4px;
+            padding-bottom: 6px !important;
         }
         @media (min-width: 640px) { .composer-dock { padding: 8px 28px max(18px, var(--sab)); } }
         @media (max-width: 440px) {
@@ -7696,23 +7701,52 @@ ${sourceSection}
             setTimeout(() => splash.classList.add("is-done"), 540);
         }
 
+        let wasKeyboardOpen = false;
+
         function syncAppViewportHeight() {
             const isStandalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
             const vv = window.visualViewport;
-            let h = vv ? vv.height : window.innerHeight;
-            const keyboardLikelyOpen = vv ? (window.innerHeight - vv.height > 120) : false;
+            const htmlH = document.documentElement.clientHeight || 0;
+            const fullRef = Math.max(window.innerHeight, htmlH);
+            const vvH = vv ? vv.height : window.innerHeight;
+            const vvTop = vv ? Math.max(0, vv.offsetTop) : 0;
 
-            if (isStandalone && !keyboardLikelyOpen) {
-                const htmlH = document.documentElement.clientHeight || 0;
-                h = Math.max(h, window.innerHeight, htmlH);
+            const isKeyboardOpen = vv ? (fullRef - vvH > 120) : false;
+            document.body.classList.toggle("is-keyboard-open", isKeyboardOpen);
+
+            let targetH = vvH;
+            let targetTop = 0;
+
+            if (isKeyboardOpen) {
+                // Keep the entire app locked to the exact visible viewport right above the mobile keyboard
+                targetH = vvH;
+                targetTop = vvTop;
+            } else {
+                // Keyboard closed: restore full standalone height flush to bottom edge
+                targetH = isStandalone ? Math.max(vvH, window.innerHeight, htmlH) : Math.max(vvH, window.innerHeight);
+                targetTop = 0;
+                if (vvTop > 0) window.scrollTo(0, 0);
             }
 
-            if (h > 200) {
-                document.documentElement.style.setProperty("--app-h", Math.round(h) + "px");
+            if (targetH > 160) {
+                document.documentElement.style.setProperty("--app-h", Math.round(targetH) + "px");
+                document.documentElement.style.setProperty("--app-top", Math.round(targetTop) + "px");
             }
-            if (vv && vv.offsetTop > 0 && !keyboardLikelyOpen) {
-                window.scrollTo(0, 0);
+
+            if (isKeyboardOpen && !wasKeyboardOpen) {
+                const active = getActiveChat();
+                if (active && active.messages && active.messages.length > 0) {
+                    requestAnimationFrame(() => scrollChatToBottom(false));
+                }
             }
+            wasKeyboardOpen = isKeyboardOpen;
+        }
+
+        function scheduleViewportSync() {
+            syncAppViewportHeight();
+            setTimeout(syncAppViewportHeight, 80);
+            setTimeout(syncAppViewportHeight, 260);
+            setTimeout(syncAppViewportHeight, 480);
         }
 
         function initApp() {
@@ -7738,11 +7772,17 @@ ${sourceSection}
             setupDragAndDrop();
             initFirebase();
 
+            const chatInput = document.getElementById("chatInput");
+            if (chatInput) {
+                chatInput.addEventListener("focus", scheduleViewportSync);
+                chatInput.addEventListener("blur", scheduleViewportSync);
+            }
+
             window.addEventListener("resize", () => {
                 syncAppViewportHeight();
                 applySidebarDesktopState();
             });
-            window.addEventListener("orientationchange", () => setTimeout(syncAppViewportHeight, 120));
+            window.addEventListener("orientationchange", scheduleViewportSync);
             if (window.visualViewport) {
                 window.visualViewport.addEventListener("resize", syncAppViewportHeight);
                 window.visualViewport.addEventListener("scroll", syncAppViewportHeight);
