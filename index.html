@@ -174,6 +174,8 @@
             background-color: var(--bg-base);
             overflow: hidden;
             overscroll-behavior: none;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
         }
 
         body {
@@ -190,6 +192,8 @@
             color: var(--text-primary);
             overflow: hidden;
             overscroll-behavior: none;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
             text-rendering: optimizeLegibility;
@@ -233,7 +237,7 @@
             font-size: 16px;
         }
 
-        @media (min-width: 640px) {
+        @media (min-width: 640px) and (pointer: fine) {
 
             input,
             textarea {
@@ -811,6 +815,45 @@
             background: var(--ambient-glow);
             pointer-events: none;
             z-index: 0;
+        }
+
+        /* Ambient Snowfall (New Empty Chat Only — Gradual Fade-Out When Chat Starts) */
+        .chat-snow-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 26;
+            opacity: 0;
+            transition: opacity 1.4s var(--ease-out);
+            will-change: opacity;
+        }
+
+        .chat-snow-canvas.is-active {
+            opacity: 1;
+        }
+
+        /* Invisible Interactive Hit-Strip Along Top Rim of Composer for Snow Tap & Snowball Roll/Throw */
+        .snow-interact-strip {
+            position: absolute;
+            top: -28px;
+            left: 0;
+            right: 0;
+            height: 40px;
+            z-index: 28;
+            pointer-events: none;
+            touch-action: none;
+            cursor: grab;
+            border-radius: 999px;
+        }
+
+        .snow-interact-strip.is-ready {
+            pointer-events: auto;
+        }
+
+        .snow-interact-strip.is-grabbing {
+            cursor: grabbing;
         }
 
         .topbar {
@@ -2115,6 +2158,10 @@
             padding-bottom: 6px !important;
         }
 
+        body.is-keyboard-open .composer-footnote {
+            display: none;
+        }
+
         @media (min-width: 640px) {
             .composer-dock {
                 padding: 8px 28px max(18px, var(--sab));
@@ -2232,16 +2279,27 @@
             animation: msgReveal 0.28s var(--ease-out) both;
         }
 
-        .quick-starter-item > span:first-child {
+        .quick-starter-item>span:first-child {
             display: inline-flex;
             align-items: center;
             padding: 0 14px 0 11px;
         }
 
-        .quick-starter-item:nth-child(1) { animation-delay: 0.04s; }
-        .quick-starter-item:nth-child(2) { animation-delay: 0.08s; }
-        .quick-starter-item:nth-child(3) { animation-delay: 0.12s; }
-        .quick-starter-item:nth-child(4) { animation-delay: 0.16s; }
+        .quick-starter-item:nth-child(1) {
+            animation-delay: 0.04s;
+        }
+
+        .quick-starter-item:nth-child(2) {
+            animation-delay: 0.08s;
+        }
+
+        .quick-starter-item:nth-child(3) {
+            animation-delay: 0.12s;
+        }
+
+        .quick-starter-item:nth-child(4) {
+            animation-delay: 0.16s;
+        }
 
         .quick-starter-item:hover {
             border-color: var(--accent);
@@ -2346,7 +2404,7 @@
             animation: msgReveal 0.2s var(--ease-out);
         }
 
-        .selected-starter-chip > span:first-child {
+        .selected-starter-chip>span:first-child {
             display: inline-flex;
             align-items: center;
             padding: 0 14px 0 11px;
@@ -3107,16 +3165,18 @@
         }
 
         .composer-footnote {
-            margin: 8px 0 0;
+            margin: 6px 0 0;
             text-align: center;
-            font-size: 11px;
+            font-size: 10.5px;
+            line-height: 1.4;
             color: var(--text-muted);
-            display: none;
+            display: block;
         }
 
         @media (min-width: 640px) {
             .composer-footnote {
-                display: block;
+                margin-top: 8px;
+                font-size: 11px;
             }
         }
 
@@ -4839,14 +4899,114 @@
             }
         }
 
+        .pdf-export-sheet {
+            display: none;
+        }
+
+        @page {
+            size: A4;
+            margin: 16mm 18mm;
+        }
+
         @media print {
 
             html,
             body {
+                position: static !important;
+                width: auto !important;
                 height: auto !important;
                 overflow: visible !important;
                 background: #fff !important;
                 color: #111 !important;
+            }
+
+            body.is-printing-pdf .app-shell,
+            body.is-printing-pdf .dedicated-page,
+            body.is-printing-pdf .intro-splash {
+                display: none !important;
+            }
+
+            body.is-printing-pdf .pdf-export-sheet {
+                display: block !important;
+                direction: rtl;
+                font-family: var(--font-sans);
+                color: #16181d !important;
+                background: #fff !important;
+            }
+
+            .pdf-sheet-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding-bottom: 12px;
+                margin-bottom: 18px;
+                border-bottom: 1.5px solid #e2e5ea;
+            }
+
+            .pdf-sheet-brand {
+                font-family: var(--font-brand);
+                font-size: 16px;
+                font-weight: 700;
+                color: #111 !important;
+            }
+
+            .pdf-sheet-meta {
+                font-size: 11px;
+                color: #64748b !important;
+            }
+
+            .pdf-sheet-title {
+                margin: 0 0 14px;
+                font-size: 18px;
+                font-weight: 700;
+                color: #111 !important;
+            }
+
+            .pdf-sheet-body {
+                font-size: 13.5px;
+                line-height: 1.9;
+                color: #1e293b !important;
+                white-space: pre-wrap;
+                word-break: break-word;
+            }
+
+            .pdf-sheet-body h3,
+            .pdf-sheet-body h4 {
+                margin: 14px 0 6px;
+                color: #111 !important;
+                break-after: avoid;
+            }
+
+            .pdf-sheet-body .msg-code-block {
+                border: 1px solid #d4d7dd !important;
+                background: #f8fafc !important;
+                border-radius: 8px;
+                margin: 10px 0;
+                break-inside: avoid;
+            }
+
+            .pdf-sheet-body .msg-code-head {
+                background: #f1f5f9 !important;
+                border-bottom: 1px solid #e2e8f0 !important;
+            }
+
+            .pdf-sheet-body .msg-code-copy {
+                display: none !important;
+            }
+
+            .pdf-sheet-body .msg-code-block pre {
+                white-space: pre-wrap !important;
+                word-break: break-word !important;
+                color: #0f172a !important;
+            }
+
+            .pdf-sheet-foot {
+                margin-top: 24px;
+                padding-top: 10px;
+                border-top: 1px solid #e5e7eb;
+                font-size: 10.5px;
+                color: #6b7280 !important;
+                text-align: center;
             }
 
             .sidebar,
@@ -4933,6 +5093,9 @@
             <span class="intro-name">Samt Ai</span>
         </div>
     </div>
+
+    <!-- Print-Only PDF Export Sheet (Crisp Vector Arabic RTL A4) -->
+    <div id="pdfExportSheet" class="pdf-export-sheet" aria-hidden="true"></div>
 
     <!-- Hidden File Input (PDF, Word, PowerPoint, Text, Markdown, JSON, CSV, HTML) -->
     <input type="file" id="fileUploadInput" style="display:none;" multiple
@@ -5035,6 +5198,7 @@
              MAIN CHAT WORKSPACE
              =============================================================== -->
         <div class="workspace">
+            <canvas id="chatSnowCanvas" class="chat-snow-canvas" aria-hidden="true"></canvas>
             <!-- Minimal Header: Right = Sidebar + Brand | Left = Login/Account + Theme + New Chat -->
             <header class="topbar">
                 <div class="topbar-group">
@@ -5097,13 +5261,6 @@
                                 </svg>
                             </div>
                             <h1 class="welcome-title">كيف يمكنني مساعدتك اليوم؟</h1>
-                            <p class="welcome-subtitle">
-                                أرفق أي ملف <strong style="color:var(--text-primary);font-weight:500;">PDF أو Word أو
-                                    PowerPoint</strong> أو نص، واختر من الأسفل <strong
-                                    style="color:var(--accent);font-weight:500;">إنشاء اختبار</strong> أو <strong
-                                    style="color:var(--sage);font-weight:500;">إنشاء ملخص</strong> ليجهز لك ملفاً
-                                تفاعلياً فورياً.
-                            </p>
                         </div>
                     </div>
 
@@ -5125,7 +5282,8 @@
                 </button>
                 <div class="composer-inner">
                     <!-- 4 Stacked Quick Options Directly Above Voice Mic (Visible Only in New Chat) -->
-                    <div id="quickStartersStack" class="quick-starters-stack is-visible" aria-label="أوامر البداية السريعة">
+                    <div id="quickStartersStack" class="quick-starters-stack is-visible"
+                        aria-label="أوامر البداية السريعة">
                         <button type="button" class="quick-starter-item" onclick="pickQuickStarter('quiz')">
                             <span>اختبار تفاعلي</span>
                             <span id="miniOwl1" class="quick-starter-owl" aria-hidden="true"></span>
@@ -5151,6 +5309,7 @@
                     </div>
 
                     <form id="chatForm" class="composer-box" onsubmit="handleChatSubmit(event)">
+                        <div id="snowInteractStrip" class="snow-interact-strip" aria-hidden="true"></div>
                         <div class="drop-overlay">
                             <svg class="dev-icon" viewBox="0 0 24 24">
                                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -5170,11 +5329,11 @@
                         <!-- Main Input Row (Textarea + Subtle Voice Mic) -->
                         <div class="composer-input-row">
                             <textarea id="chatInput" rows="1" class="composer-textarea smooth-scroll"
-                                placeholder="اسأل عن أي شيء..."
-                                oninput="onComposerInput(this)" onkeydown="handleChatKeydown(event)"></textarea>
+                                placeholder="اسأل عن أي شيء..." oninput="onComposerInput(this)"
+                                onkeydown="handleChatKeydown(event)"></textarea>
 
-                            <button type="button" id="voiceMicBtn" class="composer-mic-btn"
-                                onclick="toggleVoiceInput()" title="الإدخال الصوتي" aria-label="الإدخال الصوتي">
+                            <button type="button" id="voiceMicBtn" class="composer-mic-btn" onclick="toggleVoiceInput()"
+                                title="الإدخال الصوتي" aria-label="الإدخال الصوتي">
                                 <svg class="dev-icon dev-icon-lg" viewBox="0 0 24 24">
                                     <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
                                     <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
@@ -5249,7 +5408,8 @@
                                             </span>
                                             <span>
                                                 <span class="tool-opt-title">إنشاء اختبار</span>
-                                                <span class="tool-opt-desc">اختبار تفاعلي تلقائي أو مخصّص حتى 30 سؤالاً</span>
+                                                <span class="tool-opt-desc">اختبار تفاعلي تلقائي أو مخصّص حتى 30
+                                                    سؤالاً</span>
                                             </span>
                                         </button>
 
@@ -5288,6 +5448,7 @@
                             </div>
                         </div>
                     </form>
+                    <p class="composer-footnote">تراه ذكاء اصطناعي يمكن يغلط فتحقق منه لاتكون عابط</p>
                 </div>
             </div>
         </div>
@@ -5770,8 +5931,9 @@
             style="text-align:right;">
             <div class="modal-head">
                 <div style="display:flex;align-items:center;gap:6px;">
-                    <button type="button" id="toolConfigBackBtn" class="icon-btn" style="display:none;width:30px;height:30px;"
-                        onclick="showToolConfigMainList()" title="رجوع" aria-label="رجوع">
+                    <button type="button" id="toolConfigBackBtn" class="icon-btn"
+                        style="display:none;width:30px;height:30px;" onclick="showToolConfigMainList()" title="رجوع"
+                        aria-label="رجوع">
                         <svg class="dev-icon dev-icon-sm" viewBox="0 0 24 24">
                             <path d="m9 18 6-6-6-6" />
                         </svg>
@@ -8883,12 +9045,14 @@ ${sourceSection}
                 emptyState.classList.remove("is-hidden");
                 container.innerHTML = "";
                 syncComposerTopTray();
+                setSnowActive(true);
                 return;
             }
 
             emptyState.classList.add("is-hidden");
             container.innerHTML = chat.messages.map((msg, idx) => createMessageHTML(chat, msg, idx)).join("");
             syncComposerTopTray();
+            setSnowActive(false);
             scrollToBottom(false);
         }
 
@@ -8991,6 +9155,15 @@ ${sourceSection}
                                 ${DEV_ICONS.copy}
                                 <span>نسخ</span>
                             </button>
+                            <button type="button" class="msg-tool-btn" onclick="exportMessageToPdf(this, ${idx})" title="حفظ الرد كملف PDF">
+                                <svg class="dev-icon dev-icon-sm" viewBox="0 0 24 24">
+                                    <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+                                    <polyline points="14 2 14 8 20 8" />
+                                    <path d="M12 18v-6" />
+                                    <path d="m9 15 3 3 3-3" />
+                                </svg>
+                                <span>تحويل إلى PDF</span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -9008,6 +9181,42 @@ ${sourceSection}
                     btn.innerHTML = `${DEV_ICONS.copy}<span>نسخ</span>`;
                 }, 1500);
             }
+        }
+
+        function exportMessageToPdf(btn, msgIndex) {
+            const chat = getActiveChat();
+            const msg = chat && chat.messages && chat.messages[msgIndex];
+            const sheet = document.getElementById("pdfExportSheet");
+            if (!msg || !sheet) return;
+
+            const safeTitle = (chat.title || "Samt Ai").trim();
+            const nowStr = new Date().toLocaleDateString("ar-SA", { year: "numeric", month: "long", day: "numeric" });
+
+            sheet.innerHTML = `
+                <div class="pdf-sheet-head">
+                    <span class="pdf-sheet-brand">Samt Ai</span>
+                    <span class="pdf-sheet-meta">${escapeHtml(nowStr)}${msg.time ? " · " + escapeHtml(msg.time) : ""}</span>
+                </div>
+                <h1 class="pdf-sheet-title">${escapeHtml(safeTitle)}</h1>
+                <div class="pdf-sheet-body">${formatAiText(msg.text)}</div>
+                <div class="pdf-sheet-foot">تم التصدير بصيغة PDF عبر Samt Ai</div>
+            `;
+
+            const prevTitle = document.title;
+            document.title = `${safeTitle} - Samt Ai`;
+            document.body.classList.add("is-printing-pdf");
+
+            const cleanup = () => {
+                document.body.classList.remove("is-printing-pdf");
+                document.title = prevTitle;
+                window.removeEventListener("afterprint", cleanup);
+            };
+            window.addEventListener("afterprint", cleanup);
+
+            setTimeout(() => {
+                window.print();
+                setTimeout(cleanup, 1200);
+            }, 60);
         }
 
         /* -------------------------------------------------------------------
@@ -9753,7 +9962,7 @@ ${sourceSection}
                 return;
             }
             if (isVoiceRecording && voiceRecognition) {
-                try { voiceRecognition.stop(); } catch (e) {}
+                try { voiceRecognition.stop(); } catch (e) { }
                 return;
             }
             try {
@@ -9972,6 +10181,874 @@ ${sourceSection}
             setTimeout(() => splash.classList.add("is-done"), 540);
         }
 
+        /* -------------------------------------------------------------------
+           CINEMATIC 120FPS SNOWFALL ENGINE (3-Layer Depth Bokeh + Organic Wind
+           + Realistic Composer Rim Landing & Gentle Melt — New Chat Only)
+           ------------------------------------------------------------------- */
+        let snowRafId = null;
+        let snowStopTimer = null;
+        let snowActive = false;
+        let snowFlakes = [];
+        let snowWidth = 0;
+        let snowHeight = 0;
+        let snowComposerRect = null;
+        let snowLastTs = 0;
+        let snowSprites = null;
+        const SNOW_PILE_COLS = 64;
+        let snowPile = new Float32Array(SNOW_PILE_COLS);
+        let snowPileSeed = new Float32Array(SNOW_PILE_COLS);
+        const SNOW_PILE_MAX = 11.5;
+        let snowPuffs = [];       // burst/spray particles on tap, roll, and snowball impact
+        let snowBalls = [];       // active thrown/falling rolling snowballs
+        let activeRollBall = null; // snowball currently being rolled by user's finger/mouse
+        let snowCollapseZones = []; // delayed local avalanche slump into tapped craters
+        let snowPointer = { active: false, id: null, startX: 0, startY: 0, lastX: 0, lastY: 0, lastT: 0, vx: 0, vy: 0, dragged: false };
+
+        function spawnSnowPuff(x, y, count = 14, spread = 120) {
+            for (let i = 0; i < count; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 25 + Math.random() * spread;
+                snowPuffs.push({
+                    x: x + (Math.random() - 0.5) * 14,
+                    y: y + (Math.random() - 0.5) * 6,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - 45 - Math.random() * 55,
+                    r: 1.4 + Math.random() * 2.4,
+                    life: 0,
+                    maxLife: 0.45 + Math.random() * 0.45
+                });
+            }
+        }
+
+        function scoopSnowPileRange(x1, x2) {
+            if (!snowComposerRect) return 0;
+            const span = snowComposerRect.right - snowComposerRect.left;
+            if (span <= 20) return 0;
+            const lo = Math.min(x1, x2);
+            const hi = Math.max(x1, x2);
+            let scooped = 0;
+            for (let i = 0; i < SNOW_PILE_COLS; i++) {
+                const px = snowComposerRect.left + (i / (SNOW_PILE_COLS - 1)) * span;
+                if (px >= lo - 14 && px <= hi + 14 && snowPile[i] > 0.1) {
+                    const take = snowPile[i];
+                    snowPile[i] = 0;
+                    scooped += take;
+                }
+            }
+            return scooped;
+        }
+
+        function drawSnowball(ctx, ball, isLight) {
+            const { x, y, r, rot } = ball;
+            if (r < 2) return;
+            const mf = ball.meltFrac || 0; // 0 = solid sphere, 0..1 = organic slumping melt puddle
+            const sx = 1 + mf * 0.42;
+            const sy = 1 - mf * 0.74;
+            const alpha = mf > 0 ? Math.max(0, 1 - Math.pow(mf, 1.35)) : 1;
+            if (alpha <= 0.02) return;
+
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.translate(x, y + mf * r * 0.52);
+            ctx.scale(sx, sy);
+
+            // Soft 3D spherical snow shading
+            const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.32, r * 0.1, 0, 0, r);
+            if (isLight) {
+                grad.addColorStop(0, "#ffffff");
+                grad.addColorStop(0.65, "#faf5ec");
+                grad.addColorStop(1, "#dfd3be");
+                ctx.shadowColor = "rgba(95, 70, 38, 0.24)";
+            } else {
+                grad.addColorStop(0, "#ffffff");
+                grad.addColorStop(0.62, "#e8ecf2");
+                grad.addColorStop(1, "#b8c0cc");
+                ctx.shadowColor = "rgba(0, 0, 0, 0.42)";
+            }
+            ctx.shadowBlur = 7 * (1 - mf * 0.6);
+            ctx.shadowOffsetY = 2 * (1 - mf);
+
+            ctx.beginPath();
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // Subtle rotating snow-texture speckles so rolling rotation is clearly visible!
+            ctx.shadowBlur = 0;
+            ctx.shadowOffsetY = 0;
+            ctx.rotate(rot);
+            ctx.fillStyle = isLight ? "rgba(170, 145, 112, 0.22)" : "rgba(130, 142, 160, 0.28)";
+            for (let k = 0; k < 4; k++) {
+                const a = (k * Math.PI) / 2 + 0.4;
+                ctx.beginPath();
+                ctx.arc(Math.cos(a) * r * 0.48, Math.sin(a) * r * 0.48, Math.max(1, r * 0.13), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function setupSnowInteraction() {
+            const strip = document.getElementById("snowInteractStrip");
+            const canvas = document.getElementById("chatSnowCanvas");
+            if (!strip || !canvas || strip.dataset.bound) return;
+            strip.dataset.bound = "1";
+
+            const getLocalPos = (ev) => {
+                const ws = canvas.parentElement.getBoundingClientRect();
+                return { x: ev.clientX - ws.left, y: ev.clientY - ws.top };
+            };
+
+            strip.addEventListener("pointerdown", (ev) => {
+                if (!snowActive || !snowComposerRect) return;
+                ev.preventDefault();
+                measureSnowBounds();
+                const pos = getLocalPos(ev);
+
+                // Check if user grabbed an already-resting snowball so they can drag/throw it again!
+                let grabbedIdx = -1;
+                let bestDist = Infinity;
+                for (let i = 0; i < snowBalls.length; i++) {
+                    const b = snowBalls[i];
+                    if (!b.resting) continue;
+                    const dist = Math.hypot(pos.x - b.x, pos.y - b.y);
+                    if (dist <= (b.origR || b.r) + 18 && dist < bestDist) {
+                        bestDist = dist;
+                        grabbedIdx = i;
+                    }
+                }
+
+                snowPointer = {
+                    active: true,
+                    id: ev.pointerId,
+                    startX: pos.x,
+                    startY: pos.y,
+                    lastX: pos.x,
+                    lastY: pos.y,
+                    lastT: performance.now(),
+                    vx: 0,
+                    vy: 0,
+                    dragged: grabbedIdx !== -1
+                };
+
+                if (grabbedIdx !== -1) {
+                    const picked = snowBalls.splice(grabbedIdx, 1)[0];
+                    activeRollBall = {
+                        x: picked.x,
+                        y: picked.y,
+                        r: picked.origR || picked.r,
+                        rot: picked.rot,
+                        vx: 0,
+                        vy: 0,
+                        lifted: false
+                    };
+                }
+
+                strip.classList.add("is-grabbing");
+                try { strip.setPointerCapture(ev.pointerId); } catch (e) {}
+            });
+
+            strip.addEventListener("pointermove", (ev) => {
+                if (!snowPointer.active || ev.pointerId !== snowPointer.id || !snowComposerRect) return;
+                ev.preventDefault();
+                const pos = getLocalPos(ev);
+                const now = performance.now();
+                const dt = Math.max(0.004, (now - snowPointer.lastT) / 1000);
+                const dx = pos.x - snowPointer.lastX;
+                const dy = pos.y - snowPointer.lastY;
+                const totalMove = Math.hypot(pos.x - snowPointer.startX, pos.y - snowPointer.startY);
+
+                // Smooth velocity tracking for realistic flick/throw
+                snowPointer.vx = snowPointer.vx * 0.55 + (dx / dt) * 0.45;
+                snowPointer.vy = snowPointer.vy * 0.55 + (dy / dt) * 0.45;
+                snowPointer.lastX = pos.x;
+                snowPointer.lastY = pos.y;
+                snowPointer.lastT = now;
+
+                if (!snowPointer.dragged && totalMove > 9) {
+                    snowPointer.dragged = true;
+                    activeRollBall = {
+                        x: pos.x,
+                        y: snowComposerRect.top - 7,
+                        r: 7,
+                        rot: 0,
+                        vx: 0,
+                        vy: 0
+                    };
+                }
+
+                if (activeRollBall) {
+                    const nearRim = pos.x >= snowComposerRect.left && pos.x <= snowComposerRect.right && Math.abs(pos.y - snowComposerRect.top) < 34;
+                    if (nearRim) {
+                        const scooped = scoopSnowPileRange(activeRollBall.x, pos.x);
+                        if (scooped > 0) {
+                            activeRollBall.r = Math.min(20, Math.sqrt(activeRollBall.r * activeRollBall.r + scooped * 3.2));
+                            if (Math.random() < 0.4) {
+                                spawnSnowPuff(pos.x, snowComposerRect.top - 2, 2, 48);
+                            }
+                        }
+                        activeRollBall.x = pos.x;
+                        activeRollBall.y = snowComposerRect.top - activeRollBall.r * 0.72;
+                        activeRollBall.rot += dx / Math.max(6, activeRollBall.r);
+                        activeRollBall.lifted = false;
+                    } else {
+                        // Grabbed & lifted freely into the air (above the composer or past the edge) ready to drop/throw!
+                        activeRollBall.x = pos.x;
+                        activeRollBall.y = pos.y;
+                        activeRollBall.rot += dx / Math.max(8, activeRollBall.r);
+                        activeRollBall.lifted = true;
+                    }
+                }
+            });
+
+            const finishPointer = (ev) => {
+                if (!snowPointer.active || ev.pointerId !== snowPointer.id) return;
+                snowPointer.active = false;
+                strip.classList.remove("is-grabbing");
+                try { strip.releasePointerCapture(ev.pointerId); } catch (e) {}
+
+                if (!snowPointer.dragged) {
+                    // Local Tap -> carve a crater ONLY around the tapped spot, then neighbors slide in after a brief pause!
+                    const pos = getLocalPos(ev);
+                    if (snowComposerRect) {
+                        const span = snowComposerRect.right - snowComposerRect.left;
+                        const craterRadiusPx = Math.max(26, Math.min(44, span * 0.095));
+                        const centerIdx = Math.max(0, Math.min(SNOW_PILE_COLS - 1, Math.round(((pos.x - snowComposerRect.left) / Math.max(1, span)) * (SNOW_PILE_COLS - 1))));
+                        let clearedAny = 0;
+
+                        for (let i = 0; i < SNOW_PILE_COLS; i++) {
+                            const px = snowComposerRect.left + (i / (SNOW_PILE_COLS - 1)) * span;
+                            const dist = Math.abs(px - pos.x);
+                            if (dist < craterRadiusPx && snowPile[i] > 0.1) {
+                                const falloff = Math.cos((dist / craterRadiusPx) * Math.PI * 0.5);
+                                const removeAmt = snowPile[i] * Math.min(1, falloff * 1.25);
+                                snowPile[i] = Math.max(0, snowPile[i] - removeAmt);
+                                clearedAny += removeAmt;
+                            }
+                        }
+
+                        if (clearedAny > 0.2) {
+                            spawnSnowPuff(pos.x, snowComposerRect.top - 3, 14, 125);
+                            // Schedule neighboring snow to slump/slide into the crater after ~0.55s
+                            snowCollapseZones.push({ centerIdx, delay: 0.55, elapsed: 0, duration: 2.6 });
+                        }
+                    }
+                } else if (activeRollBall) {
+                    const throwSpeed = Math.hypot(snowPointer.vx, snowPointer.vy);
+                    const droppedFromHigh = activeRollBall.lifted && snowComposerRect && (snowComposerRect.top - activeRollBall.y > 42);
+                    if (droppedFromHigh || throwSpeed > 260) {
+                        // Thrown or dropped from high above -> falls down and melts on impact with snow pile
+                        const launchVx = Math.max(-720, Math.min(720, snowPointer.vx * 0.55));
+                        const launchVy = activeRollBall.lifted
+                            ? Math.max(-520, Math.min(360, snowPointer.vy * 0.5))
+                            : Math.max(-480, Math.min(-140, snowPointer.vy * 0.55 - 120));
+                        snowBalls.push({
+                            x: activeRollBall.x,
+                            y: activeRollBall.y,
+                            r: activeRollBall.r,
+                            origR: activeRollBall.r,
+                            rot: activeRollBall.rot,
+                            vx: launchVx,
+                            vy: launchVy,
+                            resting: false,
+                            restLife: 0,
+                            maxRestLife: 10,
+                            fallingOffEdge: true
+                        });
+                    } else {
+                        // Placed gently on the rim -> stays sitting as a real snowball for 10 full seconds, then melts!
+                        const restX = snowComposerRect
+                            ? Math.max(snowComposerRect.left + activeRollBall.r, Math.min(snowComposerRect.right - activeRollBall.r, activeRollBall.x))
+                            : activeRollBall.x;
+                        snowBalls.push({
+                            x: restX,
+                            y: snowComposerRect ? (snowComposerRect.top - activeRollBall.r * 0.72) : activeRollBall.y,
+                            r: activeRollBall.r,
+                            origR: activeRollBall.r,
+                            rot: activeRollBall.rot,
+                            vx: 0,
+                            vy: 0,
+                            resting: true,
+                            restLife: 0,
+                            maxRestLife: 10,
+                            fallingOffEdge: false
+                        });
+                    }
+                    activeRollBall = null;
+                }
+            };
+
+            strip.addEventListener("pointerup", finishPointer);
+            strip.addEventListener("pointercancel", finishPointer);
+        }
+
+        function resetSnowPile() {
+            snowPile.fill(0);
+            for (let i = 0; i < SNOW_PILE_COLS; i++) {
+                const u = i / (SNOW_PILE_COLS - 1);
+                // Natural gentle rolling hill profile, tapering smoothly at the rounded corners
+                const cornerTaper = Math.min(1, Math.pow(Math.sin(u * Math.PI), 0.38));
+                const waves = 0.82 + 0.14 * Math.sin(u * Math.PI * 5 + 0.4) + 0.08 * Math.sin(u * Math.PI * 11 + 1.7);
+                snowPileSeed[i] = SNOW_PILE_MAX * cornerTaper * waves;
+            }
+        }
+
+        function depositSnowAt(x, amount) {
+            if (!snowComposerRect) return;
+            const span = snowComposerRect.right - snowComposerRect.left;
+            if (span <= 20) return;
+            const norm = (x - snowComposerRect.left) / span;
+            const centerIdx = Math.round(norm * (SNOW_PILE_COLS - 1));
+            const kernel = [0.22, 0.55, 0.88, 1.0, 0.88, 0.55, 0.22];
+            for (let k = -3; k <= 3; k++) {
+                const idx = centerIdx + k;
+                if (idx < 0 || idx >= SNOW_PILE_COLS) continue;
+                snowPile[idx] = Math.min(snowPileSeed[idx], snowPile[idx] + amount * kernel[k + 3]);
+            }
+        }
+
+        function drawComposerSnowPile(ctx, isLight) {
+            if (!snowComposerRect) return;
+            const { left, right, top } = snowComposerRect;
+            const span = right - left;
+            if (span <= 30) return;
+
+            // Check if any snow has accumulated yet
+            let maxH = 0;
+            for (let i = 0; i < SNOW_PILE_COLS; i++) {
+                if (snowPile[i] > maxH) maxH = snowPile[i];
+            }
+            const strip = document.getElementById("snowInteractStrip");
+            if (strip) strip.classList.toggle("is-ready", Boolean(snowActive && (maxH >= 1.4 || snowBalls.some(b => b.resting))));
+            if (maxH < 0.35) return;
+
+            // Gentle smoothing only outside freshly tapped craters, plus delayed avalanche slump from neighbors!
+            const inWaitingCrater = (idx) => snowCollapseZones.some(z => z.elapsed < z.delay && Math.abs(idx - z.centerIdx) <= 7);
+
+            for (let i = 1; i < SNOW_PILE_COLS - 1; i++) {
+                if (inWaitingCrater(i)) continue;
+                snowPile[i] = snowPile[i] * 0.985 + (snowPile[i - 1] + snowPile[i + 1]) * 0.0075;
+                if (snowPile[i] > snowPileSeed[i]) snowPile[i] = snowPileSeed[i];
+            }
+
+            // Granular avalanche relaxation: after short pause, higher neighboring snow slides smoothly into the tapped spot!
+            for (let z = snowCollapseZones.length - 1; z >= 0; z--) {
+                const zone = snowCollapseZones[z];
+                zone.elapsed += 0.016;
+                if (zone.elapsed < zone.delay) continue;
+                if (zone.elapsed > zone.delay + zone.duration) {
+                    snowCollapseZones.splice(z, 1);
+                    continue;
+                }
+                const minI = Math.max(1, zone.centerIdx - 11);
+                const maxI = Math.min(SNOW_PILE_COLS - 2, zone.centerIdx + 11);
+                for (let pass = 0; pass < 2; pass++) {
+                    for (let i = minI; i <= maxI; i++) {
+                        // Flow snow from taller neighbors downward into the crater
+                        const leftDiff = snowPile[i - 1] - snowPile[i];
+                        if (leftDiff > 0.25) {
+                            const flow = leftDiff * 0.14;
+                            snowPile[i - 1] -= flow;
+                            snowPile[i] += flow;
+                        }
+                        const rightDiff = snowPile[i + 1] - snowPile[i];
+                        if (rightDiff > 0.25) {
+                            const flow = rightDiff * 0.14;
+                            snowPile[i + 1] -= flow;
+                            snowPile[i] += flow;
+                        }
+                    }
+                }
+                // Occasional tiny tumbling snow crumb while sides slide down
+                if (Math.random() < 0.14) {
+                    const cx = left + (zone.centerIdx / (SNOW_PILE_COLS - 1)) * span;
+                    spawnSnowPuff(cx + (Math.random() - 0.5) * 28, top - 3, 1, 32);
+                }
+            }
+
+            const stepX = span / (SNOW_PILE_COLS - 1);
+            const baseDip = 2.6; // gently drapes over the top rim of the composer
+
+            ctx.save();
+            ctx.beginPath();
+            // Start at left rounded edge resting on the composer top
+            ctx.moveTo(left, top + baseDip);
+
+            // Smooth organic top crest (left -> right)
+            for (let i = 0; i < SNOW_PILE_COLS; i++) {
+                const px = left + i * stepX;
+                const py = top - snowPile[i];
+                if (i === 0) {
+                    ctx.quadraticCurveTo(left - 2, top - snowPile[0] * 0.5, px, py);
+                } else {
+                    const prevX = left + (i - 1) * stepX;
+                    const prevY = top - snowPile[i - 1];
+                    ctx.quadraticCurveTo(prevX, prevY, (prevX + px) * 0.5, (prevY + py) * 0.5);
+                }
+            }
+            ctx.lineTo(right, top - snowPile[SNOW_PILE_COLS - 1]);
+            ctx.quadraticCurveTo(right + 2, top - snowPile[SNOW_PILE_COLS - 1] * 0.5, right, top + baseDip);
+
+            // Slightly wavy organic bottom rim hugging the top of the composer box (right -> left)
+            for (let i = SNOW_PILE_COLS - 1; i >= 0; i--) {
+                const u = i / (SNOW_PILE_COLS - 1);
+                const px = left + i * stepX;
+                const rimWave = baseDip + Math.sin(u * Math.PI * 6 + 0.8) * 1.15 * Math.min(1, snowPile[i] / 5);
+                ctx.lineTo(px, top + rimWave);
+            }
+            ctx.closePath();
+
+            const grad = ctx.createLinearGradient(0, top - SNOW_PILE_MAX, 0, top + baseDip + 2);
+            if (isLight) {
+                grad.addColorStop(0, "rgba(255, 255, 255, 0.98)");
+                grad.addColorStop(0.65, "rgba(255, 252, 246, 0.95)");
+                grad.addColorStop(1, "rgba(235, 224, 206, 0.92)");
+                ctx.shadowColor = "rgba(100, 74, 42, 0.16)";
+                ctx.shadowBlur = 4;
+                ctx.shadowOffsetY = 1.5;
+            } else {
+                grad.addColorStop(0, "rgba(248, 249, 252, 0.96)");
+                grad.addColorStop(0.68, "rgba(232, 234, 238, 0.94)");
+                grad.addColorStop(1, "rgba(198, 202, 210, 0.90)");
+                ctx.shadowColor = "rgba(0, 0, 0, 0.32)";
+                ctx.shadowBlur = 4;
+                ctx.shadowOffsetY = 1.5;
+            }
+            ctx.fillStyle = grad;
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function buildSnowSprites() {
+            // 4 photorealistic organic snow-tuft sprites (64x64 Retina) — natural irregular fluffy snow, NOT cartoon stars!
+            const makeNaturalTuft = (isLight, variant) => {
+                const sz = 64;
+                const c = document.createElement("canvas");
+                c.width = sz;
+                c.height = sz;
+                const g = c.getContext("2d");
+                const cx = sz / 2;
+                const cy = sz / 2;
+
+                const drawSoftLobe = (ox, oy, rad, peakAlpha) => {
+                    const grad = g.createRadialGradient(cx + ox, cy + oy, 0, cx + ox, cy + oy, rad);
+                    if (isLight) {
+                        grad.addColorStop(0, `rgba(255, 255, 255, ${peakAlpha})`);
+                        grad.addColorStop(0.52, `rgba(255, 253, 248, ${peakAlpha * 0.78})`);
+                        grad.addColorStop(0.82, `rgba(175, 145, 108, ${peakAlpha * 0.16})`);
+                        grad.addColorStop(1, "rgba(255, 253, 248, 0)");
+                    } else {
+                        grad.addColorStop(0, `rgba(255, 255, 255, ${peakAlpha})`);
+                        grad.addColorStop(0.48, `rgba(242, 246, 252, ${peakAlpha * 0.72})`);
+                        grad.addColorStop(0.82, `rgba(218, 226, 240, ${peakAlpha * 0.16})`);
+                        grad.addColorStop(1, "rgba(218, 226, 240, 0)");
+                    }
+                    g.fillStyle = grad;
+                    g.beginPath();
+                    g.arc(cx + ox, cy + oy, rad, 0, Math.PI * 2);
+                    g.fill();
+                };
+
+                if (variant === 0) {
+                    // Fine natural snow grain (distant layer)
+                    drawSoftLobe(0, 0, 18, 0.95);
+                    drawSoftLobe(3, -2, 11, 0.55);
+                } else if (variant === 1) {
+                    // Slightly elongated organic wind-swept snow tuft
+                    drawSoftLobe(-3, -1, 16, 0.90);
+                    drawSoftLobe(5, 2, 14, 0.78);
+                    drawSoftLobe(1, -5, 11, 0.62);
+                } else if (variant === 2) {
+                    // Natural irregular fluffy snow cluster (3-4 soft micro-puffs)
+                    drawSoftLobe(-4, 2, 15, 0.88);
+                    drawSoftLobe(5, -3, 14, 0.84);
+                    drawSoftLobe(3, 6, 12, 0.72);
+                    drawSoftLobe(-2, -6, 11, 0.68);
+                } else {
+                    // Soft camera-bokeh foreground flake (natural depth of field)
+                    drawSoftLobe(0, 0, 26, 0.72);
+                    drawSoftLobe(-4, 2, 16, 0.45);
+                    drawSoftLobe(5, -2, 15, 0.42);
+                }
+                return c;
+            };
+
+            snowSprites = {
+                dark: [0, 1, 2, 3].map(v => makeNaturalTuft(false, v)),
+                light: [0, 1, 2, 3].map(v => makeNaturalTuft(true, v)),
+                darkDot: makeNaturalTuft(false, 0),
+                lightDot: makeNaturalTuft(true, 0)
+            };
+        }
+
+        function measureSnowBounds() {
+            const canvas = document.getElementById("chatSnowCanvas");
+            const ws = canvas && canvas.parentElement;
+            if (!canvas || !ws) return;
+            const dpr = Math.min(window.devicePixelRatio || 1, 3);
+            const wsRect = ws.getBoundingClientRect();
+            snowWidth = Math.max(1, wsRect.width);
+            snowHeight = Math.max(1, wsRect.height);
+            canvas.width = Math.round(snowWidth * dpr);
+            canvas.height = Math.round(snowHeight * dpr);
+            const ctx = canvas.getContext("2d");
+            if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const form = document.getElementById("chatForm");
+            if (form) {
+                const fr = form.getBoundingClientRect();
+                snowComposerRect = {
+                    left: fr.left - wsRect.left + 2,
+                    right: fr.right - wsRect.left - 2,
+                    top: fr.top - wsRect.top + 1,
+                    bottom: fr.bottom - wsRect.top - 12
+                };
+            } else {
+                snowComposerRect = null;
+            }
+        }
+
+        function spawnSnowFlake(randomY = false) {
+            // Real-world 3-layer natural snowfall distribution: far grains, mid fluffy tufts, near soft flakes
+            const roll = Math.random();
+            const layer = roll < 0.46 ? 0 : (roll < 0.86 ? 1 : 2);
+            const depth = layer === 0 ? (0.34 + Math.random() * 0.22)
+                : layer === 1 ? (0.58 + Math.random() * 0.25)
+                    : (0.86 + Math.random() * 0.26);
+
+            const spriteIdx = layer === 0 ? 0 : (layer === 1 ? (Math.random() < 0.5 ? 1 : 2) : 3);
+            const landsOnComposer = layer >= 1 && Math.random() < 0.34;
+            const radius = layer === 0 ? (1.2 + Math.random() * 1.1)
+                : layer === 1 ? (2.2 + Math.random() * 1.6)
+                    : (3.6 + Math.random() * 2.1);
+
+            const x = landsOnComposer && snowComposerRect
+                ? snowComposerRect.left + Math.random() * Math.max(40, snowComposerRect.right - snowComposerRect.left)
+                : Math.random() * Math.max(300, snowWidth);
+            const y = randomY ? Math.random() * Math.max(300, snowHeight) : (-12 - Math.random() * 44);
+
+            const settleOffsetY = Math.random() < 0.78
+                ? (Math.random() * 2)
+                : (6 + Math.random() * 24);
+
+            return {
+                x,
+                y,
+                r: radius,
+                layer,
+                spriteIdx,
+                depth,
+                vy: (13 + Math.random() * 19) * depth,
+                driftBase: (Math.random() - 0.5) * 6 * depth,
+                swayAmp: (6 + Math.random() * 13) * depth,
+                swayFreq: 0.45 + Math.random() * 0.85,
+                tumbleFreq: 0.9 + Math.random() * 1.4,
+                phase: Math.random() * Math.PI * 2,
+                rot: Math.random() * Math.PI * 2,
+                rotSpeed: (Math.random() - 0.5) * 0.55,
+                baseAlpha: layer === 0 ? (0.28 + Math.random() * 0.28)
+                    : layer === 1 ? (0.52 + Math.random() * 0.36)
+                        : (0.42 + Math.random() * 0.34),
+                landsOnComposer,
+                settleOffsetY,
+                settled: false,
+                settleLife: 0,
+                maxSettleLife: 3.2 + Math.random() * 4.2
+            };
+        }
+
+        function initSnowFlakes() {
+            const count = snowWidth < 600 ? 52 : 82;
+            snowFlakes = [];
+            for (let i = 0; i < count; i++) {
+                snowFlakes.push(spawnSnowFlake(true));
+            }
+        }
+
+        function tickSnow(ts) {
+            const canvas = document.getElementById("chatSnowCanvas");
+            if (!canvas) { snowRafId = null; return; }
+            const ctx = canvas.getContext("2d");
+            if (!ctx) { snowRafId = null; return; }
+            if (!snowSprites) buildSnowSprites();
+
+            const dt = snowLastTs ? Math.min(0.045, (ts - snowLastTs) / 1000) : 0.016;
+            snowLastTs = ts;
+
+            ctx.clearRect(0, 0, snowWidth, snowHeight);
+            const isLight = document.documentElement.getAttribute("data-theme") === "light";
+            const spriteSet = isLight ? snowSprites.light : snowSprites.dark;
+            const dotSprite = isLight ? snowSprites.lightDot : snowSprites.darkDot;
+
+            // Natural rolling winter breeze with gentle gust swells
+            const t = ts * 0.001;
+            const globalWind = Math.sin(t * 0.21) * 18 + Math.sin(t * 0.53 + 1.1) * 8 + Math.cos(t * 0.92) * 3;
+
+            for (let i = 0; i < snowFlakes.length; i++) {
+                const f = snowFlakes[i];
+                let alpha = f.baseAlpha;
+                let scaleX = 1;
+                let scaleY = 1;
+
+                if (f.settled) {
+                    f.settleLife += dt;
+                    const progress = f.settleLife / f.maxSettleLife;
+                    if (progress >= 1) {
+                        snowFlakes[i] = spawnSnowFlake(false);
+                        continue;
+                    }
+                    scaleY = 0.68;
+                    const meltFade = progress > 0.6 ? (1 - (progress - 0.6) / 0.4) : 1;
+                    alpha = f.baseAlpha * Math.max(0, meltFade);
+                } else {
+                    const localFlutter = Math.sin(t * f.swayFreq + f.phase) * f.swayAmp;
+                    const targetY = (f.landsOnComposer && snowComposerRect)
+                        ? (snowComposerRect.top + f.settleOffsetY)
+                        : -1;
+
+                    let speedMult = 1;
+                    if (targetY > 0 && f.y > targetY - 26 && f.y < targetY && f.x >= snowComposerRect.left && f.x <= snowComposerRect.right) {
+                        speedMult = Math.max(0.28, (targetY - f.y) / 26);
+                    }
+
+                    f.y += f.vy * speedMult * dt;
+                    f.x += (f.driftBase + globalWind * f.depth * 0.58 + localFlutter) * speedMult * dt;
+                    f.rot += f.rotSpeed * dt;
+                    // Subtle 3D flutter tilt as fluffy real snow tumbles gently in air currents
+                    scaleX = 0.74 + 0.26 * Math.cos(t * f.tumbleFreq + f.phase);
+
+                    if (
+                        targetY > 0 &&
+                        f.x >= snowComposerRect.left &&
+                        f.x <= snowComposerRect.right &&
+                        f.y >= targetY &&
+                        f.y <= snowComposerRect.bottom
+                    ) {
+                        depositSnowAt(f.x, 0.52 + f.r * 0.2);
+                        f.y = targetY;
+                        f.settled = true;
+                        f.settleLife = 0;
+                    }
+
+                    if (f.y > snowHeight + 16) {
+                        snowFlakes[i] = spawnSnowFlake(false);
+                        continue;
+                    }
+                    if (f.x < -16) f.x = snowWidth + 14;
+                    else if (f.x > snowWidth + 16) f.x = -14;
+
+                    if (f.y < 36) alpha *= Math.max(0, (f.y + 12) / 48);
+                    else if (f.y > snowHeight - 44) alpha *= Math.max(0, (snowHeight - f.y) / 44);
+                }
+
+                if (alpha <= 0.01) continue;
+                const d = f.r * 2.6;
+                const sprite = spriteSet[f.spriteIdx] || dotSprite;
+                ctx.globalAlpha = Math.min(1, alpha);
+                if (f.layer >= 1 && !f.settled) {
+                    ctx.save();
+                    ctx.translate(f.x, f.y);
+                    ctx.rotate(f.rot);
+                    ctx.scale(scaleX, scaleY);
+                    ctx.drawImage(sprite, -d * 0.5, -d * 0.5, d, d);
+                    ctx.restore();
+                } else {
+                    const dh = d * scaleY;
+                    ctx.drawImage(sprite, f.x - d * 0.5, f.y - dh * 0.5, d, dh);
+                }
+            }
+
+            ctx.globalAlpha = 1;
+            // Gentle continuous even fill so the full top rim blankets smoothly as snow falls
+            if (snowActive && snowComposerRect) {
+                for (let i = 0; i < SNOW_PILE_COLS; i++) {
+                    if (snowPile[i] < snowPileSeed[i]) {
+                        snowPile[i] = Math.min(snowPileSeed[i], snowPile[i] + dt * 0.62);
+                    }
+                }
+            }
+            drawComposerSnowPile(ctx, isLight);
+
+            // Render active snowball being rolled by user
+            if (activeRollBall) {
+                drawSnowball(ctx, activeRollBall, isLight);
+            }
+
+            // Update & render snowballs:
+            // - Resting snowballs stay solid on the rim for 10 seconds, then gently melt into the snow pile
+            // - Thrown/dropped-from-high snowballs stay solid in air and melt on impact with the snow pile
+            const gravity = 460;
+            for (let i = snowBalls.length - 1; i >= 0; i--) {
+                const b = snowBalls[i];
+
+                if (b.resting) {
+                    b.restLife += dt;
+                    if (b.restLife >= b.maxRestLife) {
+                        depositSnowAt(b.x, (b.origR || 10) * 0.42);
+                        snowBalls.splice(i, 1);
+                        continue;
+                    }
+                    // Realistic melting animation during the final 2.2s: flattens/slumps smoothly into snow + frost shimmer
+                    const meltDuration = 2.2;
+                    const meltStart = b.maxRestLife - meltDuration;
+                    if (b.restLife > meltStart) {
+                        const meltFrac = Math.min(1, (b.restLife - meltStart) / meltDuration);
+                        b.meltFrac = meltFrac;
+                        b.r = b.origR || b.r;
+                        if (snowComposerRect) {
+                            b.y = snowComposerRect.top - b.r * 0.72;
+                            depositSnowAt(b.x, dt * 0.9);
+                        }
+                        if (Math.random() < 0.22) {
+                            snowPuffs.push({
+                                x: b.x + (Math.random() - 0.5) * b.r * 1.6,
+                                y: b.y + b.r * 0.2,
+                                vx: (Math.random() - 0.5) * 18,
+                                vy: -14 - Math.random() * 20,
+                                r: 0.9 + Math.random() * 1.1,
+                                life: 0,
+                                maxLife: 0.45 + Math.random() * 0.35,
+                                softSnow: true
+                            });
+                        }
+                    } else {
+                        b.meltFrac = 0;
+                        if (snowComposerRect) b.y = snowComposerRect.top - b.r * 0.72;
+                    }
+                    drawSnowball(ctx, b, isLight);
+                    continue;
+                }
+
+                if (!b.fallingOffEdge && snowComposerRect) {
+                    // Still rolling along the top rim toward the left or right edge
+                    const prevX = b.x;
+                    b.x += b.vx * dt;
+                    b.vx *= Math.pow(0.88, dt * 60 * 0.04); // gentle rolling glide
+                    const scooped = scoopSnowPileRange(prevX, b.x);
+                    if (scooped > 0) {
+                        b.r = Math.min(20, Math.sqrt(b.r * b.r + scooped * 2.6));
+                    }
+                    b.y = snowComposerRect.top - b.r * 0.72;
+                    b.rot += (b.vx / Math.max(6, b.r)) * dt;
+
+                    // Reached the left or right edge -> begin falling off the edge!
+                    if (b.x < snowComposerRect.left || b.x > snowComposerRect.right) {
+                        b.fallingOffEdge = true;
+                        b.vx *= 0.42; // gentle horizontal drift as it drops off the edge
+                        b.vy = 25;
+                    }
+                } else {
+                    // Falling from above: snowball stays solid in mid-air and dissolves ONLY when it lands on the snow pile!
+                    b.vy += gravity * dt;
+                    b.x += b.vx * dt;
+                    b.y += b.vy * dt;
+                    b.rot += (b.vx / Math.max(6, b.r)) * dt;
+
+                    // Landed from above onto the snow accumulation area -> splat/melt into soft snow & merge into the pile!
+                    if (
+                        snowComposerRect &&
+                        b.vy > 0 &&
+                        b.x >= snowComposerRect.left - 6 &&
+                        b.x <= snowComposerRect.right + 6 &&
+                        b.y + b.r * 0.6 >= snowComposerRect.top &&
+                        b.y - b.r <= snowComposerRect.top + 18
+                    ) {
+                        depositSnowAt(b.x, b.r * 0.65);
+                        for (let p = 0; p < 16; p++) {
+                            snowPuffs.push({
+                                x: b.x + (Math.random() - 0.5) * b.r * 1.4,
+                                y: snowComposerRect.top - 2,
+                                vx: (Math.random() - 0.5) * 115,
+                                vy: -25 - Math.random() * 75,
+                                r: 1.1 + Math.random() * 1.7,
+                                life: 0,
+                                maxLife: 0.55 + Math.random() * 0.55,
+                                softSnow: true
+                            });
+                        }
+                        snowBalls.splice(i, 1);
+                        continue;
+                    }
+
+                    if (b.y - b.r > snowHeight + 24 || b.x + b.r < -40 || b.x - b.r > snowWidth + 40) {
+                        snowBalls.splice(i, 1);
+                        continue;
+                    }
+                }
+
+                drawSnowball(ctx, b, isLight);
+            }
+
+            // Update & render tap/roll/falling fine snow particles
+            for (let i = snowPuffs.length - 1; i >= 0; i--) {
+                const p = snowPuffs[i];
+                p.life += dt;
+                if (p.life >= p.maxLife) {
+                    snowPuffs.splice(i, 1);
+                    continue;
+                }
+                if (p.softSnow) {
+                    // Gentle soft powder snow drifting smoothly downward
+                    p.vy = Math.min(72, p.vy + 38 * dt);
+                    p.x += (p.vx + Math.sin(t * 2.1 + i) * 10) * dt;
+                    p.y += p.vy * dt;
+                } else {
+                    p.vy += 320 * dt;
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                }
+                const a = Math.max(0, 1 - p.life / p.maxLife);
+                const d = p.r * 2.2;
+                ctx.globalAlpha = a * (p.softSnow ? 0.78 : 0.92);
+                ctx.drawImage(dotSprite, p.x - d * 0.5, p.y - d * 0.5, d, d);
+            }
+            ctx.globalAlpha = 1;
+
+            snowRafId = requestAnimationFrame(tickSnow);
+        }
+
+        function setSnowActive(enabled) {
+            const canvas = document.getElementById("chatSnowCanvas");
+            const strip = document.getElementById("snowInteractStrip");
+            if (!canvas) return;
+            if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                canvas.classList.remove("is-active");
+                if (strip) strip.classList.remove("is-ready");
+                return;
+            }
+
+            if (enabled) {
+                if (snowStopTimer) { clearTimeout(snowStopTimer); snowStopTimer = null; }
+                setupSnowInteraction();
+                measureSnowBounds();
+                if (!snowActive) resetSnowPile();
+                if (!snowFlakes.length) initSnowFlakes();
+                snowActive = true;
+                canvas.classList.add("is-active");
+                if (!snowRafId) {
+                    snowLastTs = 0;
+                    snowRafId = requestAnimationFrame(tickSnow);
+                }
+            } else {
+                snowActive = false;
+                activeRollBall = null;
+                if (strip) strip.classList.remove("is-ready", "is-grabbing");
+                canvas.classList.remove("is-active");
+                if (snowStopTimer) clearTimeout(snowStopTimer);
+                snowStopTimer = setTimeout(() => {
+                    if (!snowActive && snowRafId) {
+                        cancelAnimationFrame(snowRafId);
+                        snowRafId = null;
+                        resetSnowPile();
+                        snowCollapseZones = [];
+                        snowBalls = [];
+                        snowPuffs = [];
+                        const ctx = canvas.getContext("2d");
+                        if (ctx) ctx.clearRect(0, 0, snowWidth, snowHeight);
+                    }
+                }, 1450);
+            }
+        }
+
         let wasKeyboardOpen = false;
 
         function syncAppViewportHeight() {
@@ -10058,6 +11135,7 @@ ${sourceSection}
             window.addEventListener("resize", () => {
                 syncAppViewportHeight();
                 applySidebarDesktopState();
+                if (snowActive) measureSnowBounds();
             });
             window.addEventListener("orientationchange", scheduleViewportSync);
             if (window.visualViewport) {
