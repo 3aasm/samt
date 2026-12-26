@@ -519,22 +519,33 @@
         }
 
         .btn-primary-new {
-            height: 38px;
-            padding: 0 12px;
-            border-radius: 10px;
-            background: var(--bg-surface);
-            border: 1px solid var(--border-default);
-            box-shadow: var(--shadow-sm), var(--inner-highlight);
+            height: 44px;
+            padding: 0 14px;
+            border-radius: 18px;
+            background: #1C1C1C;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34), 0 2px 6px rgba(0, 0, 0, 0.22);
             color: var(--text-primary);
-            font-size: 13px;
-            font-weight: 500;
+            font-size: 13.5px;
+            font-weight: 600;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            transition: background 0.18s ease, border-color 0.18s ease, transform 0.16s var(--ease-snappy);
+            transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s var(--ease-snappy);
+        }
+
+        [data-theme="light"] .btn-primary-new {
+            background: var(--bg-surface);
+            border-color: var(--border-default);
+            box-shadow: 0 8px 20px rgba(45, 32, 16, 0.1), 0 2px 5px rgba(45, 32, 16, 0.05);
         }
 
         .btn-primary-new:hover {
+            background: var(--bg-hover);
+            border-color: rgba(255, 255, 255, 0.14);
+        }
+
+        [data-theme="light"] .btn-primary-new:hover {
             background: var(--bg-elevated);
             border-color: var(--accent-border);
         }
@@ -546,18 +557,23 @@
         .btn-primary-new-left {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 11px;
         }
 
         .kbd-hint {
             font-family: var(--font-mono);
             font-size: 10px;
             color: var(--text-muted);
-            background: var(--bg-base);
-            border: 1px solid var(--border-subtle);
-            padding: 2px 5px;
-            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 2px 7px;
+            border-radius: 8px;
             direction: ltr;
+        }
+
+        [data-theme="light"] .kbd-hint {
+            background: var(--bg-base);
+            border-color: var(--border-subtle);
         }
 
         @media (max-width: 639px) {
@@ -760,12 +776,12 @@
 
         .chat-item-menu {
             position: fixed;
-            min-width: 152px;
-            padding: 5px;
-            border-radius: 14px;
-            background: var(--bg-elevated);
-            border: 1px solid var(--border-default);
-            box-shadow: var(--shadow-lg), var(--inner-highlight);
+            min-width: 178px;
+            padding: 10px 8px;
+            border-radius: 24px;
+            background: #1C1C1C;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.56), 0 2px 10px rgba(0, 0, 0, 0.35);
             display: none;
             flex-direction: column;
             gap: 2px;
@@ -774,6 +790,8 @@
 
         [data-theme="light"] .chat-item-menu {
             background: var(--bg-surface);
+            border-color: var(--border-default);
+            box-shadow: 0 16px 36px rgba(45, 32, 16, 0.16), 0 2px 8px rgba(45, 32, 16, 0.08);
         }
 
         .chat-item-menu.is-open {
@@ -783,14 +801,14 @@
 
         .chat-menu-item {
             width: 100%;
-            height: 34px;
-            padding: 0 10px;
-            border-radius: 9px;
+            height: 40px;
+            padding: 0 14px;
+            border-radius: 14px;
             display: flex;
             align-items: center;
-            gap: 8px;
-            font-size: 12.5px;
-            font-weight: 500;
+            gap: 12px;
+            font-size: 13.5px;
+            font-weight: 600;
             color: var(--text-primary);
             text-align: right;
             transition: background 0.14s ease, color 0.14s ease;
@@ -800,12 +818,37 @@
             background: var(--bg-hover);
         }
 
+        .chat-menu-item.is-pinned {
+            color: var(--accent);
+        }
+
         .chat-menu-item.is-danger {
-            color: var(--danger);
+            color: var(--text-primary);
         }
 
         .chat-menu-item.is-danger:hover {
             background: var(--danger-soft);
+            color: var(--danger);
+        }
+
+        .chat-menu-ico {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            stroke-width: 1.75;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+            flex-shrink: 0;
+        }
+
+        .chat-pin-indicator {
+            width: 13px;
+            height: 13px;
+            color: var(--accent);
+            flex-shrink: 0;
+            margin-inline-start: 4px;
+            opacity: 0.9;
         }
 
         .sidebar-footer {
@@ -992,7 +1035,7 @@
             flex-shrink: 0;
         }
 
-        .sidebar-btn-wrap > #topbarSidebarBtn {
+        .sidebar-btn-wrap>#topbarSidebarBtn {
             position: relative;
             z-index: 2;
         }
@@ -1065,15 +1108,19 @@
             0% {
                 transform: translate3d(3px, 0, 0) rotate(-13deg) scale(1);
             }
+
             28% {
                 transform: translate3d(1px, 0.5px, 0) rotate(-17deg) scale(1.02);
             }
+
             58% {
                 transform: translate3d(2px, -0.5px, 0) rotate(-10deg) scale(1.01);
             }
+
             82% {
                 transform: translate3d(1.5px, 0.5px, 0) rotate(-15deg) scale(1);
             }
+
             100% {
                 transform: translate3d(3px, 0, 0) rotate(-13deg) scale(1);
             }
@@ -1084,18 +1131,22 @@
                 transform: translate3d(3px, 0, 0) rotate(-13deg) scale(1);
                 opacity: 1;
             }
+
             22% {
                 transform: translate3d(1.5px, -1px, 0) rotate(-6deg) scale(1.02);
                 opacity: 1;
             }
+
             55% {
                 transform: translate3d(12px, 1px, 0) rotate(6deg) scale(0.95);
                 opacity: 1;
             }
+
             84% {
                 transform: translate3d(23px, 2px, 0) rotate(14deg) scale(0.87);
                 opacity: 0.75;
             }
+
             100% {
                 transform: translate3d(28px, 2px, 0) rotate(16deg) scale(0.82);
                 opacity: 0;
@@ -1107,14 +1158,17 @@
                 transform: translate3d(3px, 0, 0) rotate(-13deg) scale(1);
                 opacity: 1;
             }
+
             20% {
                 transform: translate3d(0.5px, -1.5px, 0) rotate(-17deg) scale(1.03);
                 opacity: 1;
             }
+
             75% {
                 transform: translate3d(22px, 2px, 0) rotate(13deg) scale(0.88);
                 opacity: 0.85;
             }
+
             100% {
                 transform: translate3d(28px, 2px, 0) rotate(16deg) scale(0.82);
                 opacity: 0;
@@ -1122,21 +1176,28 @@
         }
 
         @keyframes peekingOwlEyes {
-            0%, 100% {
+
+            0%,
+            100% {
                 transform: translate(0, 0) scaleY(1);
             }
+
             18% {
                 transform: translate(-1.3px, 0.8px) scaleY(1);
             }
+
             36% {
                 transform: translate(-1.3px, 0.8px) scaleY(0.1);
             }
+
             44% {
                 transform: translate(-1.3px, 0.8px) scaleY(1);
             }
+
             64% {
                 transform: translate(0.9px, 0.5px) scaleY(1);
             }
+
             82% {
                 transform: translate(-0.8px, 1px) scaleY(1);
             }
@@ -1146,12 +1207,15 @@
             0% {
                 transform: translate(0, 0) scaleY(1);
             }
+
             22% {
                 transform: translate(1.2px, 0) scaleY(0.12);
             }
+
             42% {
                 transform: translate(1.4px, 0.3px) scaleY(1);
             }
+
             100% {
                 transform: translate(1.6px, 0.4px) scaleY(0.85);
             }
@@ -4417,6 +4481,113 @@
             text-align: center;
         }
 
+        /* Rename Modal — Matches Chat Options Floating Card */
+        .modal-card.rename-card {
+            max-width: 332px;
+            padding: 16px;
+            border-radius: 24px;
+            background: #1C1C1C;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.56), 0 2px 10px rgba(0, 0, 0, 0.35);
+            gap: 12px;
+            text-align: right;
+        }
+
+        [data-theme="light"] .modal-card.rename-card {
+            background: var(--bg-surface);
+            border-color: var(--border-default);
+            box-shadow: 0 16px 36px rgba(45, 32, 16, 0.16), 0 2px 8px rgba(45, 32, 16, 0.08);
+        }
+
+        .rename-card .modal-head {
+            border-bottom: none;
+            padding: 2px 4px 0;
+        }
+
+        .rename-card-title-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-primary);
+        }
+
+        .rename-card .modal-title {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .rename-card .rename-input {
+            width: 100%;
+            height: 42px;
+            padding: 0 14px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 14px;
+            font-weight: 500;
+            transition: border-color 0.16s ease, background 0.16s ease;
+        }
+
+        [data-theme="light"] .rename-card .rename-input {
+            background: var(--bg-input);
+            border-color: var(--border-default);
+        }
+
+        .rename-card .rename-input:focus {
+            outline: none;
+            border-color: var(--accent-border);
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        [data-theme="light"] .rename-card .rename-input:focus {
+            background: var(--bg-surface);
+        }
+
+        .rename-card-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 2px;
+        }
+
+        .rename-card-btn {
+            flex: 1;
+            height: 40px;
+            border-radius: 14px;
+            font-size: 13.5px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.14s ease, color 0.14s ease, opacity 0.14s ease;
+        }
+
+        .rename-card-btn.is-cancel {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        [data-theme="light"] .rename-card-btn.is-cancel {
+            border-color: var(--border-default);
+        }
+
+        .rename-card-btn.is-cancel:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .rename-card-btn.is-save {
+            background: var(--accent);
+            color: var(--accent-ink);
+        }
+
+        .rename-card-btn.is-save:hover {
+            opacity: 0.92;
+        }
+
         .modal-head {
             display: flex;
             align-items: center;
@@ -4753,20 +4924,32 @@
         }
 
         .sidebar-account-card {
-            padding: 9px 10px;
-            border-radius: 12px;
-            background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
-            box-shadow: var(--shadow-sm), var(--inner-highlight);
+            min-height: 48px;
+            padding: 8px 12px;
+            border-radius: 18px;
+            background: #1C1C1C;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34), 0 2px 6px rgba(0, 0, 0, 0.22);
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
             cursor: pointer;
-            transition: background 0.16s ease, border-color 0.18s ease, transform 0.14s var(--ease-snappy);
+            transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s var(--ease-snappy);
+        }
+
+        [data-theme="light"] .sidebar-account-card {
+            background: var(--bg-surface);
+            border-color: var(--border-default);
+            box-shadow: 0 8px 20px rgba(45, 32, 16, 0.1), 0 2px 5px rgba(45, 32, 16, 0.05);
         }
 
         .sidebar-account-card:hover {
+            background: var(--bg-hover);
+            border-color: rgba(255, 255, 255, 0.14);
+        }
+
+        [data-theme="light"] .sidebar-account-card:hover {
             background: var(--bg-elevated);
             border-color: var(--accent-border);
         }
@@ -4775,12 +4958,38 @@
             transform: scale(0.985);
         }
 
-        /* Centered Profile Modal Card */
+        /* Centered Profile / Settings Modal Card — Matches Rename & Chat Options Card */
         .profile-modal-card {
-            max-width: 390px;
-            padding: 24px;
+            max-width: 384px;
+            padding: 20px;
+            border-radius: 24px;
+            background: #1C1C1C;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.56), 0 2px 10px rgba(0, 0, 0, 0.35);
             text-align: center;
             gap: 0;
+        }
+
+        [data-theme="light"] .profile-modal-card {
+            background: var(--bg-surface);
+            border-color: var(--border-default);
+            box-shadow: 0 16px 36px rgba(45, 32, 16, 0.16), 0 2px 8px rgba(45, 32, 16, 0.08);
+        }
+
+        .profile-modal-card .field-input {
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+        }
+
+        [data-theme="light"] .profile-modal-card .field-input {
+            background: var(--bg-input);
+            border-color: var(--border-default);
+        }
+
+        .profile-modal-card .btn {
+            border-radius: 14px;
+            font-weight: 600;
         }
 
         .profile-avatar-wrap {
@@ -4899,14 +5108,19 @@
 
         .profile-field-box {
             min-height: 42px;
-            padding: 8px 13px;
-            border-radius: 12px;
-            background: var(--bg-input);
-            border: 1px solid var(--border-subtle);
+            padding: 8px 14px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.09);
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
+        }
+
+        [data-theme="light"] .profile-field-box {
+            background: var(--bg-input);
+            border-color: var(--border-default);
         }
 
         .profile-field-value {
@@ -5501,10 +5715,11 @@
                         <span class="brand-wordmark">Samt Ai</span>
                         <span class="brand-badge">Studio</span>
                         <button type="button" id="peekOwlToggleBtn" class="peek-owl-toggle-btn is-on"
-                            onclick="togglePeekOwlPreference()" aria-pressed="true"
-                            title="إيقاف ظهور البومة الجانبية" aria-label="إيقاف ظهور البومة الجانبية">
+                            onclick="togglePeekOwlPreference()" aria-pressed="true" title="إيقاف ظهور البومة الجانبية"
+                            aria-label="إيقاف ظهور البومة الجانبية">
                             <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+                                <path
+                                    d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
                                 <circle cx="12" cy="12" r="3" />
                             </svg>
                         </button>
@@ -5520,13 +5735,19 @@
                 </div>
 
                 <div class="sidebar-controls">
-                    <button type="button" class="btn-primary-new trigger-pen"
+                    <button type="button" class="btn-primary-new"
                         onclick="createNewChat(); closeMobileSidebar();">
                         <span class="btn-primary-new-left">
-                            <svg class="dev-icon dev-icon-sm" style="color:var(--accent);" viewBox="0 0 24 24">
-                                <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                                <path class="anim-pen"
-                                    d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" />
+                            <svg class="dev-icon" style="width:28px;height:20px;color:var(--accent);stroke-width:1.75;"
+                                viewBox="0 0 34 24" aria-hidden="true">
+                                <path d="M23.5 5.5H5A2.8 2.8 0 0 0 2.2 8.3v7.4A2.8 2.8 0 0 0 5 18.5h18.5" />
+                                <path d="M26.8 2.6v18.8" />
+                                <path d="M24.6 2.6h4.4" />
+                                <path d="M24.6 21.4h4.4" />
+                                <path d="M26.8 5.5h2.4A2.8 2.8 0 0 1 32 8.3v7.4a2.8 2.8 0 0 1-2.8 2.8h-2.4" />
+                                <path style="stroke-width:1.55;" d="M5.3 14.8V9.2l2.4 3.2 2.4-3.2v5.6" />
+                                <path style="stroke-width:1.55;" d="M15.6 10.2c-.3-.7-1-1-1.8-1-.9 0-1.6.5-1.6 1.2 0 .8.6 1.1 1.7 1.3 1.1.2 1.8.6 1.8 1.4 0 .9-.8 1.6-1.9 1.6-.9 0-1.6-.4-1.9-1.1" />
+                                <path style="stroke-width:1.55;" d="M21.6 10.3a2.2 2.2 0 0 0-1.9-1.1c-1.3 0-2.2 1.1-2.2 2.8s.9 2.8 2.2 2.8c1.1 0 1.9-.6 2-1.7v-1h-1.8" />
                             </svg>
                             <span>محادثة جديدة</span>
                         </span>
@@ -5731,7 +5952,8 @@
                                 <!-- Attach File / Image Ghost Icon (Static, No Animation) -->
                                 <button type="button" class="composer-icon-ghost"
                                     onclick="document.getElementById('fileUploadInput').click()"
-                                    title="إرفاق صورة أو ملف (PDF · Word · PowerPoint · TXT)" aria-label="إرفاق ملف أو صورة">
+                                    title="إرفاق صورة أو ملف (PDF · Word · PowerPoint · TXT)"
+                                    aria-label="إرفاق ملف أو صورة">
                                     <svg class="dev-icon dev-icon-lg" viewBox="0 0 24 24">
                                         <path
                                             d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
@@ -6174,7 +6396,7 @@
                 <div class="profile-field">
                     <span class="profile-field-label">لإعادة تعيين كلمة المرور</span>
                     <button type="button" id="profileResetPwBtn" class="btn btn-accent trigger-key"
-                        style="width:100%;height:40px;border-radius:12px;" onclick="sendProfilePasswordReset()">
+                        style="width:100%;height:40px;border-radius:14px;" onclick="sendProfilePasswordReset()">
                         <svg class="dev-icon dev-icon-sm anim-key" viewBox="0 0 24 24">
                             <path d="M2 18v3c0 .6.4 1 1 1h4v-3h3v-3h2l1.4-1.4a6.5 6.5 0 1 0-4-4Z" />
                             <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />
@@ -6197,10 +6419,10 @@
                         </div>
                     </div>
                     <div class="profile-field-box">
-                        <span class="profile-field-value" style="font-size:13.5px;">تساقط الثلوج في الصفحة الرئيسية</span>
-                        <button type="button" id="snowPrefToggle" class="pref-switch" role="switch"
-                            aria-checked="true" onclick="toggleSnowPreference()"
-                            aria-label="تفعيل أو إيقاف تساقط الثلوج"></button>
+                        <span class="profile-field-value" style="font-size:13.5px;">تساقط الثلوج في الصفحة
+                            الرئيسية</span>
+                        <button type="button" id="snowPrefToggle" class="pref-switch" role="switch" aria-checked="true"
+                            onclick="toggleSnowPreference()" aria-label="تفعيل أو إيقاف تساقط الثلوج"></button>
                     </div>
                 </div>
             </div>
@@ -6208,7 +6430,7 @@
             <!-- Bottom Quick Actions -->
             <div class="profile-footer-actions">
                 <button type="button" class="btn btn-secondary"
-                    style="flex:1;height:36px;color:var(--danger);border-color:var(--danger-border);"
+                    style="flex:1;height:40px;border-radius:14px;color:var(--danger);border-color:var(--danger-border);"
                     onclick="closeModal('profileModal'); signOutUser();">
                     <svg class="dev-icon dev-icon-sm" viewBox="0 0 24 24">
                         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
@@ -6362,10 +6584,15 @@
     </div>
 
     <div id="renameModal" class="modal-overlay" onclick="onModalBackdropClick(event, 'renameModal')">
-        <div class="modal-card is-sm" role="dialog" aria-modal="true" aria-labelledby="renameModalTitle"
-            style="text-align:right;">
+        <div class="modal-card rename-card" role="dialog" aria-modal="true" aria-labelledby="renameModalTitle">
             <div class="modal-head">
-                <h3 id="renameModalTitle" class="modal-title">إعادة تسمية المحادثة</h3>
+                <div class="rename-card-title-wrap">
+                    <svg class="chat-menu-ico" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L8 18l-4.5 1.2L4.7 14.7 16.5 3.5Z" />
+                        <path d="M11 20.2c2.2.3 4.2-.2 5.6-1.4" />
+                    </svg>
+                    <h3 id="renameModalTitle" class="modal-title">إعادة تسمية المحادثة</h3>
+                </div>
                 <button type="button" class="icon-btn trigger-close" onclick="closeModal('renameModal')"
                     aria-label="إغلاق">
                     <svg class="dev-icon dev-icon-sm anim-close" viewBox="0 0 24 24">
@@ -6373,11 +6600,12 @@
                     </svg>
                 </button>
             </div>
-            <input id="renameInput" type="text" class="field-input" placeholder="عنوان المحادثة..."
+            <input id="renameInput" type="text" class="rename-input" placeholder="عنوان المحادثة..."
                 onkeydown="if(event.key==='Enter'){event.preventDefault();confirmRenameChat();}">
-            <div style="display:flex;gap:8px;justify-content:flex-end;">
-                <button type="button" class="btn btn-secondary" onclick="closeModal('renameModal')">إلغاء</button>
-                <button type="button" class="btn btn-accent" onclick="confirmRenameChat()">حفظ</button>
+            <div class="rename-card-actions">
+                <button type="button" class="rename-card-btn is-cancel"
+                    onclick="closeModal('renameModal')">إلغاء</button>
+                <button type="button" class="rename-card-btn is-save" onclick="confirmRenameChat()">حفظ</button>
             </div>
         </div>
     </div>
@@ -6905,6 +7133,8 @@
             return {
                 id: chat.id,
                 title: chat.title || "محادثة جديدة",
+                pinned: !!chat.pinned,
+                pinnedAt: chat.pinnedAt || 0,
                 createdAt: chat.createdAt || nowTimeLabel(),
                 updatedAt: chat.updatedAt || Date.now(),
                 messages: (chat.messages || []).slice(-60),
@@ -8449,8 +8679,8 @@ ${sourceSection}
                 if (Array.isArray(raw)) {
                     list = raw.filter(t => typeof t === "number" && (now - t) < IMAGE_QUOTA_WINDOW_MS);
                 }
-            } catch (e) {}
-            try { localStorage.setItem(IMAGE_QUOTA_KEY, JSON.stringify(list)); } catch (e) {}
+            } catch (e) { }
+            try { localStorage.setItem(IMAGE_QUOTA_KEY, JSON.stringify(list)); } catch (e) { }
             const used = list.length;
             const remaining = Math.max(0, MAX_IMAGE_ATTACHMENTS - used);
             let waitMinutes = 0;
@@ -8466,7 +8696,7 @@ ${sourceSection}
             const state = getImageQuotaState();
             const now = Date.now();
             for (let i = 0; i < count; i++) state.list.push(now);
-            try { localStorage.setItem(IMAGE_QUOTA_KEY, JSON.stringify(state.list)); } catch (e) {}
+            try { localStorage.setItem(IMAGE_QUOTA_KEY, JSON.stringify(state.list)); } catch (e) { }
         }
 
         function compressImageForAI(file) {
@@ -9226,6 +9456,8 @@ ${sourceSection}
                 chats[0].title = "محادثة جديدة";
                 chats[0].titleLocked = false;
                 chats[0].autoTitleTurns = 0;
+                chats[0].pinned = false;
+                chats[0].pinnedAt = 0;
                 chats[0].createdAt = nowTimeLabel();
             } else {
                 deleteChatFromCloud(chatId);
@@ -9282,6 +9514,23 @@ ${sourceSection}
             return menu;
         }
 
+        const CHAT_MENU_ICONS = {
+            pin: `<svg class="chat-menu-ico" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-45 12 12)"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></g></svg>`,
+            rename: `<svg class="chat-menu-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L8 18l-4.5 1.2L4.7 14.7 16.5 3.5Z"/><path d="M11 20.2c2.2.3 4.2-.2 5.6-1.4"/></svg>`,
+            flame: `<svg class="chat-menu-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2c1.2 2.6 5.2 5.2 5.2 10.1a5.2 5.2 0 1 1-10.4 0c0-2 .8-3.8 2-5.1.1 1.4.8 2.3 1.7 2.6-.3-2.5.4-5.1 1.5-7.6Z"/><path d="M12 18.5a2.4 2.4 0 0 1-2.4-2.4c0-1.3.9-2.4 2.4-3.6 1.5 1.2 2.4 2.3 2.4 3.6a2.4 2.4 0 0 1-2.4 2.4Z"/></svg>`
+        };
+
+        function togglePinChat(e, chatId) {
+            if (e) e.stopPropagation();
+            const chat = chats.find(c => c.id === chatId);
+            if (!chat) return;
+            chat.pinned = !chat.pinned;
+            chat.pinnedAt = chat.pinned ? Date.now() : 0;
+            saveState();
+            renderSidebar();
+            showToast(chat.pinned ? "تم تثبيت المحادثة في الأعلى" : "تم إلغاء تثبيت المحادثة", "neutral");
+        }
+
         function toggleChatItemMenu(e, chatId) {
             if (e) e.stopPropagation();
             const menu = ensureFloatingChatMenu();
@@ -9290,23 +9539,29 @@ ${sourceSection}
                 return;
             }
             const btn = e && e.currentTarget ? e.currentTarget : null;
+            const chat = chats.find(c => c.id === chatId);
+            const isPinned = Boolean(chat && chat.pinned);
             openChatMenuId = chatId;
             menu.innerHTML = `
+                <button type="button" class="chat-menu-item ${isPinned ? "is-pinned" : ""}" role="menuitem" onclick="closeChatItemMenus(); togglePinChat(event, '${chatId}')">
+                    ${CHAT_MENU_ICONS.pin}
+                    <span>${isPinned ? "إلغاء التثبيت" : "تثبيت"}</span>
+                </button>
                 <button type="button" class="chat-menu-item" role="menuitem" onclick="closeChatItemMenus(); openRenameChat(event, '${chatId}')">
-                    ${DEV_ICONS.edit}
+                    ${CHAT_MENU_ICONS.rename}
                     <span>إعادة تسمية</span>
                 </button>
                 <button type="button" class="chat-menu-item is-danger" role="menuitem" onclick="closeChatItemMenus(); deleteChat(event, '${chatId}')">
-                    ${DEV_ICONS.trash}
-                    <span>حذف</span>
+                    ${CHAT_MENU_ICONS.flame}
+                    <span>حذف المحادثة</span>
                 </button>
             `;
             menu.classList.add("is-open");
 
             // Smart viewport positioning: flips upward automatically for chats near the bottom!
             const rect = btn ? btn.getBoundingClientRect() : { left: 16, right: 160, top: 120, bottom: 150 };
-            const menuW = menu.offsetWidth || 154;
-            const menuH = menu.offsetHeight || 84;
+            const menuW = menu.offsetWidth || 180;
+            const menuH = menu.offsetHeight || 144;
             const spaceBelow = window.innerHeight - rect.bottom;
             const topPos = spaceBelow >= menuH + 14
                 ? rect.bottom + 6
@@ -9337,7 +9592,13 @@ ${sourceSection}
             const searchEl = document.getElementById("sidebarSearch");
             const query = ((searchEl && searchEl.value) || "").trim().toLowerCase();
             const visibleChats = chats.filter(c => !isBlankChat(c));
-            const filtered = query ? visibleChats.filter(c => (c.title || "").toLowerCase().includes(query)) : visibleChats;
+            const filtered = (query ? visibleChats.filter(c => (c.title || "").toLowerCase().includes(query)) : visibleChats).slice().sort((a, b) => {
+                const pa = a.pinned ? 1 : 0;
+                const pb = b.pinned ? 1 : 0;
+                if (pa !== pb) return pb - pa;
+                if (pa && pb) return (b.pinnedAt || 0) - (a.pinnedAt || 0);
+                return 0;
+            });
             const badge = document.getElementById("chatCountBadge");
             if (badge) badge.textContent = visibleChats.length;
 
@@ -9348,15 +9609,23 @@ ${sourceSection}
 
             list.innerHTML = filtered.map(chat => {
                 const isActive = chat.id === activeChatId;
+                const pinBadge = chat.pinned
+                    ? `<svg class="chat-pin-indicator" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="مثبتة"><g transform="rotate(-45 12 12)"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></g></svg>`
+                    : "";
                 return `
                     <div class="chat-item ${isActive ? "is-active" : ""}" onclick="switchChat('${chat.id}')">
+                        ${pinBadge}
                         <span class="chat-item-title">${escapeHtml(chat.title)}</span>
                         <div class="chat-item-more-wrap">
                             <button type="button" class="chat-more-btn" onclick="toggleChatItemMenu(event, '${chat.id}')" title="خيارات المحادثة" aria-label="خيارات المحادثة">
-                                <svg class="dev-icon dev-icon-sm" viewBox="0 0 24 24">
-                                    <circle cx="12" cy="5" r="1.2" fill="currentColor" stroke="none" />
-                                    <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
-                                    <circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none" />
+                                <svg class="dev-icon" style="width:18px;height:18px;stroke-width:1.85;" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M12 6H5.5A2.5 2.5 0 0 0 3 8.5v7A2.5 2.5 0 0 0 5.5 18H12" />
+                                    <path d="M15.5 3v18" />
+                                    <path d="M13.3 3h4.4" />
+                                    <path d="M13.3 21h4.4" />
+                                    <path d="M15.5 6h3A2.5 2.5 0 0 1 21 8.5v7a2.5 2.5 0 0 1-2.5 2.5h-3" />
+                                    <path d="M10.2 9.2H6.6v5.6h3.6" />
+                                    <path d="M6.6 12h3" />
                                 </svg>
                             </button>
                         </div>
@@ -11265,7 +11534,7 @@ ${sourceSection}
                 }
 
                 strip.classList.add("is-grabbing");
-                try { strip.setPointerCapture(ev.pointerId); } catch (e) {}
+                try { strip.setPointerCapture(ev.pointerId); } catch (e) { }
             });
 
             strip.addEventListener("pointermove", (ev) => {
@@ -11385,7 +11654,7 @@ ${sourceSection}
                 if (!snowPointer.active || ev.pointerId !== snowPointer.id) return;
                 snowPointer.active = false;
                 strip.classList.remove("is-grabbing");
-                try { strip.releasePointerCapture(ev.pointerId); } catch (e) {}
+                try { strip.releasePointerCapture(ev.pointerId); } catch (e) { }
 
                 if (!snowPointer.dragged) {
                     // Local Tap -> smoothly MELT down ONLY around the tapped spot (no burst/explosion!), then neighbors slide in
