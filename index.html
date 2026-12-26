@@ -626,6 +626,8 @@
 
         .chat-list {
             flex: 1;
+            min-height: 0;
+            overflow-y: auto;
             padding: 2px 10px 14px;
             display: flex;
             flex-direction: column;
@@ -648,6 +650,8 @@
             justify-content: space-between;
             gap: 8px;
             height: 44px;
+            min-height: 44px;
+            flex-shrink: 0;
             padding: 0 16px 0 8px;
             border-radius: 999px;
             color: var(--text-secondary);
@@ -4610,6 +4614,49 @@
             white-space: nowrap;
         }
 
+        .profile-fields-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            text-align: right;
+            margin: 14px 0 16px;
+        }
+
+        .profile-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .profile-field-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            padding-right: 4px;
+        }
+
+        .profile-field-box {
+            min-height: 42px;
+            padding: 8px 13px;
+            border-radius: 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .profile-field-value {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
         .profile-reset-box {
             padding: 14px;
             border-radius: 13px;
@@ -5746,52 +5793,60 @@
                 </button>
             </div>
 
-            <!-- 2. Username -->
-            <div class="profile-name-row">
-                <h3 id="profileModalName" class="profile-username">مستخدم Samt Ai</h3>
-                <button type="button" class="chat-action-mini" onclick="toggleProfileNameEdit()" title="تعديل الاسم"
-                    aria-label="تعديل الاسم">
-                    <svg class="dev-icon" style="width:13px;height:13px;" viewBox="0 0 24 24">
-                        <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
-                    </svg>
-                </button>
-            </div>
-
-            <div id="profileNameEditWrap" class="collapse-wrap" style="margin-bottom:8px;">
-                <div class="collapse-inner">
-                    <div style="display:flex;gap:6px;padding:4px 0 6px;">
-                        <input id="profileNameInput" type="text" class="field-input" style="height:34px;"
-                            placeholder="الاسم الجديد..."
-                            onkeydown="if(event.key==='Enter'){event.preventDefault();saveProfileDisplayName();}">
-                        <button type="button" class="btn btn-accent" style="height:34px;padding:0 12px;"
-                            onclick="saveProfileDisplayName()">حفظ</button>
+            <!-- Structured Profile Fields -->
+            <div class="profile-fields-list">
+                <!-- 2. Username -->
+                <div class="profile-field">
+                    <span class="profile-field-label">اسم المستخدم</span>
+                    <div class="profile-field-box">
+                        <span id="profileModalName" class="profile-field-value">مستخدم Samt Ai</span>
+                        <button type="button" class="chat-action-mini" onclick="toggleProfileNameEdit()"
+                            title="تعديل اسم المستخدم" aria-label="تعديل اسم المستخدم">
+                            <svg class="dev-icon" style="width:14px;height:14px;" viewBox="0 0 24 24">
+                                <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="profileNameEditWrap" class="collapse-wrap">
+                        <div class="collapse-inner">
+                            <div style="display:flex;gap:6px;padding-top:6px;">
+                                <input id="profileNameInput" type="text" class="field-input" style="height:36px;"
+                                    placeholder="اكتب اسم المستخدم الجديد..."
+                                    onkeydown="if(event.key==='Enter'){event.preventDefault();saveProfileDisplayName();}">
+                                <button type="button" class="btn btn-accent" style="height:36px;padding:0 14px;"
+                                    onclick="saveProfileDisplayName()">حفظ</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- 3. Registered Email -->
-            <div class="profile-email-pill">
-                <svg class="dev-icon" style="width:14px;height:14px;color:var(--text-muted);" viewBox="0 0 24 24">
-                    <rect width="20" height="16" x="2" y="4" rx="2" />
-                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                </svg>
-                <span id="profileModalEmail" class="profile-email-text">user@example.com</span>
-            </div>
-
-            <!-- 4. Reset Password Section -->
-            <div class="profile-reset-box">
-                <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
-                    يمكنك إرسال رابط آمن إلى بريدك المسجل لإعادة تعيين كلمة المرور في أي وقت.
+                <!-- 3. Registered Email -->
+                <div class="profile-field">
+                    <span class="profile-field-label">البريد الإلكتروني</span>
+                    <div class="profile-field-box">
+                        <span id="profileModalEmail" class="profile-field-value"
+                            style="direction:ltr;unicode-bidi:embed;">user@example.com</span>
+                        <svg class="dev-icon" style="width:15px;height:15px;color:var(--text-muted);flex-shrink:0;"
+                            viewBox="0 0 24 24">
+                            <rect width="20" height="16" x="2" y="4" rx="2" />
+                            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                        </svg>
+                    </div>
                 </div>
-                <button type="button" id="profileResetPwBtn" class="btn btn-accent trigger-key"
-                    style="width:100%;height:38px;" onclick="sendProfilePasswordReset()">
-                    <svg class="dev-icon dev-icon-sm anim-key" viewBox="0 0 24 24">
-                        <path d="M2 18v3c0 .6.4 1 1 1h4v-3h3v-3h2l1.4-1.4a6.5 6.5 0 1 0-4-4Z" />
-                        <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />
-                    </svg>
-                    <span>إعادة تعيين كلمة المرور</span>
-                </button>
-                <div id="profileResetStatus" class="profile-reset-status"></div>
+
+                <!-- 4. Reset Password -->
+                <div class="profile-field">
+                    <span class="profile-field-label">لإعادة تعيين كلمة المرور</span>
+                    <button type="button" id="profileResetPwBtn" class="btn btn-accent trigger-key"
+                        style="width:100%;height:40px;border-radius:12px;" onclick="sendProfilePasswordReset()">
+                        <svg class="dev-icon dev-icon-sm anim-key" viewBox="0 0 24 24">
+                            <path d="M2 18v3c0 .6.4 1 1 1h4v-3h3v-3h2l1.4-1.4a6.5 6.5 0 1 0-4-4Z" />
+                            <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />
+                        </svg>
+                        <span>إرسال رابط إعادة تعيين كلمة المرور</span>
+                    </button>
+                    <div id="profileResetStatus" class="profile-reset-status"></div>
+                </div>
             </div>
 
             <!-- Bottom Quick Actions -->
@@ -10204,6 +10259,48 @@ ${sourceSection}
         let snowCollapseZones = []; // delayed local avalanche slump into tapped craters
         let snowMeltZones = [];     // smooth silent local melt animation when tapping snow
         let snowPointer = { active: false, id: null, startX: 0, startY: 0, lastX: 0, lastY: 0, lastT: 0, vx: 0, vy: 0, dragged: false };
+        let snowWindTouch = { active: false, x: -999, y: -999, vx: 0, vy: 0, lastT: 0, pulse: 0 };
+
+        function setupSnowWindInteraction() {
+            const canvas = document.getElementById("chatSnowCanvas");
+            const ws = canvas && canvas.parentElement;
+            if (!ws || ws.dataset.windBound) return;
+            ws.dataset.windBound = "1";
+
+            const updateWind = (clientX, clientY, isTap = false) => {
+                if (!snowActive) return;
+                const rect = ws.getBoundingClientRect();
+                const x = clientX - rect.left;
+                const y = clientY - rect.top;
+                const now = performance.now();
+                if (isTap || !snowWindTouch.active) {
+                    snowWindTouch.x = x;
+                    snowWindTouch.y = y;
+                    snowWindTouch.vx = 0;
+                    snowWindTouch.vy = 0;
+                    snowWindTouch.lastT = now;
+                    snowWindTouch.active = true;
+                    snowWindTouch.pulse = 1;
+                } else {
+                    const dt = Math.max(0.008, (now - snowWindTouch.lastT) / 1000);
+                    const rawVx = Math.max(-900, Math.min(900, (x - snowWindTouch.x) / dt));
+                    const rawVy = Math.max(-900, Math.min(900, (y - snowWindTouch.y) / dt));
+                    snowWindTouch.vx = snowWindTouch.vx * 0.45 + rawVx * 0.55;
+                    snowWindTouch.vy = snowWindTouch.vy * 0.45 + rawVy * 0.55;
+                    snowWindTouch.x = x;
+                    snowWindTouch.y = y;
+                    snowWindTouch.lastT = now;
+                    snowWindTouch.pulse = Math.max(snowWindTouch.pulse, 0.55);
+                }
+            };
+
+            ws.addEventListener("pointerdown", (e) => updateWind(e.clientX, e.clientY, true), { passive: true });
+            ws.addEventListener("pointermove", (e) => {
+                if (e.pointerType === "mouse" || e.buttons > 0) updateWind(e.clientX, e.clientY, false);
+            }, { passive: true });
+            ws.addEventListener("pointerup", () => { snowWindTouch.active = false; }, { passive: true });
+            ws.addEventListener("pointerleave", () => { snowWindTouch.active = false; }, { passive: true });
+        }
 
         function spawnSnowPuff(x, y, count = 14, spread = 120) {
             for (let i = 0; i < count; i++) {
@@ -10427,6 +10524,68 @@ ${sourceSection}
                         activeRollBall.y = snowComposerRect.top - activeRollBall.r * 0.72;
                         activeRollBall.rot += dx / Math.max(6, activeRollBall.r);
                         activeRollBall.lifted = false;
+
+                        // Snowball-to-Snowball Interaction:
+                        // - Fast / forceful push into another snowball -> MERGE into one bigger snowball!
+                        // - Gentle push -> PUSH & roll the other snowball along the rim!
+                        const pushSpeed = Math.abs(snowPointer.vx);
+                        for (let i = snowBalls.length - 1; i >= 0; i--) {
+                            const other = snowBalls[i];
+                            if (!other.resting) continue;
+                            const d = Math.hypot(activeRollBall.x - other.x, activeRollBall.y - other.y);
+                            const sumR = activeRollBall.r + other.r;
+                            if (d < sumR) {
+                                const deepOverlap = d < sumR * 0.56;
+                                const forceful = pushSpeed > 240;
+                                if (forceful || deepOverlap) {
+                                    // MERGE the two snowballs into one bigger organic snowball!
+                                    activeRollBall.r = Math.min(28, Math.sqrt(activeRollBall.r * activeRollBall.r + other.r * other.r));
+                                    activeRollBall.y = snowComposerRect.top - activeRollBall.r * 0.72;
+                                    snowBalls.splice(i, 1);
+                                } else {
+                                    // GENTLE PUSH: roll the other snowball away without merging!
+                                    const dir = other.x >= activeRollBall.x ? 1 : -1;
+                                    const targetX = activeRollBall.x + dir * (sumR + 0.5);
+                                    const shift = targetX - other.x;
+                                    other.x = targetX;
+                                    other.rot += shift / Math.max(6, other.r);
+                                    other.y = snowComposerRect.top - other.r * 0.72;
+
+                                    // If gently pushed past the left/right edge of the composer, let it drop off!
+                                    if (other.x < snowComposerRect.left - 4 || other.x > snowComposerRect.right + 4) {
+                                        other.resting = false;
+                                        other.fallingOffEdge = true;
+                                        other.vx = dir * 95;
+                                        other.vy = 20;
+                                    }
+                                }
+                            }
+                        }
+
+                        // Chain-push between resting snowballs if one gets pushed into a third snowball
+                        for (let a = 0; a < snowBalls.length; a++) {
+                            const ba = snowBalls[a];
+                            if (!ba.resting) continue;
+                            for (let bIdx = a + 1; bIdx < snowBalls.length; bIdx++) {
+                                const bb = snowBalls[bIdx];
+                                if (!bb.resting) continue;
+                                const distAB = Math.abs(ba.x - bb.x);
+                                const minAB = ba.r + bb.r;
+                                if (distAB < minAB) {
+                                    const pushDir = bb.x >= ba.x ? 1 : -1;
+                                    const move = (minAB - distAB) * 0.55;
+                                    bb.x += pushDir * move;
+                                    bb.rot += (pushDir * move) / Math.max(6, bb.r);
+                                    ba.x -= pushDir * move * 0.45;
+                                    if (bb.x < snowComposerRect.left - 4 || bb.x > snowComposerRect.right + 4) {
+                                        bb.resting = false;
+                                        bb.fallingOffEdge = true;
+                                        bb.vx = pushDir * 90;
+                                        bb.vy = 20;
+                                    }
+                                }
+                            }
+                        }
                     } else {
                         // Grabbed & lifted freely into the air (above the composer or past the edge) ready to drop/throw!
                         activeRollBall.x = pos.x;
@@ -10808,6 +10967,8 @@ ${sourceSection}
                 depth,
                 vy: (13 + Math.random() * 19) * depth,
                 driftBase: (Math.random() - 0.5) * 6 * depth,
+                windVx: 0,
+                windVy: 0,
                 swayAmp: (6 + Math.random() * 13) * depth,
                 swayFreq: 0.45 + Math.random() * 0.85,
                 tumbleFreq: 0.9 + Math.random() * 1.4,
@@ -10850,9 +11011,14 @@ ${sourceSection}
             const spriteSet = isLight ? snowSprites.light : snowSprites.dark;
             const dotSprite = isLight ? snowSprites.lightDot : snowSprites.darkDot;
 
-            // Natural rolling winter breeze with gentle gust swells
+            // Natural rolling winter breeze with gentle gust swells + interactive touch wind decay
             const t = ts * 0.001;
             const globalWind = Math.sin(t * 0.21) * 18 + Math.sin(t * 0.53 + 1.1) * 8 + Math.cos(t * 0.92) * 3;
+            const windNow = performance.now();
+            const windRecent = snowWindTouch.active || (windNow - snowWindTouch.lastT < 260);
+            if (snowWindTouch.pulse > 0) snowWindTouch.pulse = Math.max(0, snowWindTouch.pulse - dt * 3.2);
+            snowWindTouch.vx *= Math.pow(0.88, dt * 60);
+            snowWindTouch.vy *= Math.pow(0.88, dt * 60);
 
             for (let i = 0; i < snowFlakes.length; i++) {
                 const f = snowFlakes[i];
@@ -10881,9 +11047,34 @@ ${sourceSection}
                         speedMult = Math.max(0.28, (targetY - f.y) / 26);
                     }
 
-                    f.y += f.vy * speedMult * dt;
-                    f.x += (f.driftBase + globalWind * f.depth * 0.58 + localFlutter) * speedMult * dt;
-                    f.rot += f.rotSpeed * dt;
+                    // Interactive touch/pointer wind gust: blows & swirls nearby falling snowflakes smoothly!
+                    if (windRecent) {
+                        const dxW = f.x - snowWindTouch.x;
+                        const dyW = f.y - snowWindTouch.y;
+                        const distW = Math.hypot(dxW, dyW);
+                        const windRadius = 130;
+                        if (distW < windRadius && distW > 0.5) {
+                            const falloff = Math.pow(1 - distW / windRadius, 1.8);
+                            const nx = dxW / distW;
+                            const ny = dyW / distW;
+                            // Combine swipe direction wake + gentle radial breeze puff around the finger
+                            const radialPush = (85 + snowWindTouch.pulse * 120) * falloff * f.depth;
+                            f.windVx += (snowWindTouch.vx * 0.42 * falloff + nx * radialPush) * dt * 7.5;
+                            f.windVy += (snowWindTouch.vy * 0.34 * falloff + ny * radialPush * 0.65) * dt * 7.5;
+                            // Clamp so snow always feels airy and graceful
+                            f.windVx = Math.max(-240, Math.min(240, f.windVx));
+                            f.windVy = Math.max(-180, Math.min(180, f.windVy));
+                        }
+                    }
+
+                    // Smooth aerodynamic damping so blown flakes gracefully rejoin the gentle snowfall
+                    const windDamp = Math.pow(0.94, dt * 60);
+                    f.windVx *= windDamp;
+                    f.windVy *= windDamp;
+
+                    f.y += (f.vy + f.windVy) * speedMult * dt;
+                    f.x += (f.driftBase + globalWind * f.depth * 0.58 + localFlutter + f.windVx) * speedMult * dt;
+                    f.rot += (f.rotSpeed + f.windVx * 0.012) * dt;
                     // Subtle 3D flutter tilt as fluffy real snow tumbles gently in air currents
                     scaleX = 0.74 + 0.26 * Math.cos(t * f.tumbleFreq + f.phase);
 
@@ -10952,13 +11143,7 @@ ${sourceSection}
                 const b = snowBalls[i];
 
                 if (b.resting) {
-                    b.restLife += dt;
-                    if (b.restLife >= b.maxRestLife) {
-                        // After 10 seconds, naturally crumbles & scatters across the snowy ground!
-                        crumbleSnowballOnGround(b.x, b.y, b.origR || b.r);
-                        snowBalls.splice(i, 1);
-                        continue;
-                    }
+                    // Resting snowballs stay permanently on the rim (never melt on their own!)
                     if (snowComposerRect) b.y = snowComposerRect.top - b.r * 0.72;
                     drawSnowball(ctx, b, isLight);
                     continue;
@@ -11073,6 +11258,7 @@ ${sourceSection}
             if (enabled) {
                 if (snowStopTimer) { clearTimeout(snowStopTimer); snowStopTimer = null; }
                 setupSnowInteraction();
+                setupSnowWindInteraction();
                 measureSnowBounds();
                 if (!snowActive) resetSnowPile();
                 if (!snowFlakes.length) initSnowFlakes();
