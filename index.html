@@ -10202,6 +10202,7 @@ ${sourceSection}
         let snowBalls = [];       // active thrown/falling rolling snowballs
         let activeRollBall = null; // snowball currently being rolled by user's finger/mouse
         let snowCollapseZones = []; // delayed local avalanche slump into tapped craters
+        let snowMeltZones = [];     // smooth silent local melt animation when tapping snow
         let snowPointer = { active: false, id: null, startX: 0, startY: 0, lastX: 0, lastY: 0, lastT: 0, vx: 0, vy: 0, dragged: false };
 
         function spawnSnowPuff(x, y, count = 14, spread = 120) {
@@ -10238,52 +10239,89 @@ ${sourceSection}
             return scooped;
         }
 
+        function makeSnowballLobes() {
+            const lobes = [];
+            const pts = 10;
+            for (let i = 0; i < pts; i++) {
+                // Organic hand-packed uneven snowball silhouette (wider in some spots, narrower in others)
+                const wave = 1 + 0.11 * Math.sin(i * 1.9 + Math.random() * 1.2) + (Math.random() - 0.5) * 0.14;
+                lobes.push(Math.max(0.84, Math.min(1.16, wave)));
+            }
+            return lobes;
+        }
+
+        function crumbleSnowballOnGround(x, y, r) {
+            // Realistic low ground-scatter: snowball breaks into soft uneven snow clumps & powder across the surface!
+            const groundY = snowComposerRect ? snowComposerRect.top : y;
+            const clumpCount = Math.max(10, Math.min(22, Math.round(r * 1.15)));
+            depositSnowAt(x, r * 0.35);
+
+            for (let i = 0; i < clumpCount; i++) {
+                // Spread mostly sideways along the ground (low natural scatter, NOT a high firework explosion)
+                const dir = (i % 2 === 0 ? 1 : -1) * (0.35 + Math.random() * 0.9);
+                const isClump = i < clumpCount * 0.45;
+                snowPuffs.push({
+                    x: x + (Math.random() - 0.5) * r * 1.1,
+                    y: groundY - Math.random() * (r * 0.45),
+                    vx: dir * (22 + Math.random() * 68),
+                    vy: -(12 + Math.random() * 38),
+                    r: isClump ? (2.1 + Math.random() * 2.2) : (1.0 + Math.random() * 1.3),
+                    life: 0,
+                    maxLife: 0.75 + Math.random() * 0.85,
+                    groundScatter: true,
+                    grounded: false,
+                    groundY: groundY + (Math.random() - 0.3) * 2.5
+                });
+            }
+        }
+
         function drawSnowball(ctx, ball, isLight) {
             const { x, y, r, rot } = ball;
             if (r < 2) return;
-            const mf = ball.meltFrac || 0; // 0 = solid sphere, 0..1 = organic slumping melt puddle
-            const sx = 1 + mf * 0.42;
-            const sy = 1 - mf * 0.74;
-            const alpha = mf > 0 ? Math.max(0, 1 - Math.pow(mf, 1.35)) : 1;
-            if (alpha <= 0.02) return;
+            if (!ball.lobes) ball.lobes = makeSnowballLobes();
+            const lobes = ball.lobes;
+            const n = lobes.length;
 
             ctx.save();
-            ctx.globalAlpha = alpha;
-            ctx.translate(x, y + mf * r * 0.52);
-            ctx.scale(sx, sy);
+            ctx.translate(x, y);
+            ctx.rotate(rot);
 
-            // Soft 3D spherical snow shading
-            const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.32, r * 0.1, 0, 0, r);
+            // Pure smooth snow shading inside (zero inner dots/marks)
+            const grad = ctx.createRadialGradient(-r * 0.28, -r * 0.3, r * 0.08, 0, 0, r * 1.15);
             if (isLight) {
                 grad.addColorStop(0, "#ffffff");
-                grad.addColorStop(0.65, "#faf5ec");
+                grad.addColorStop(0.68, "#faf5ec");
                 grad.addColorStop(1, "#dfd3be");
-                ctx.shadowColor = "rgba(95, 70, 38, 0.24)";
+                ctx.shadowColor = "rgba(95, 70, 38, 0.22)";
             } else {
                 grad.addColorStop(0, "#ffffff");
-                grad.addColorStop(0.62, "#e8ecf2");
-                grad.addColorStop(1, "#b8c0cc");
-                ctx.shadowColor = "rgba(0, 0, 0, 0.42)";
+                grad.addColorStop(0.66, "#eaeef4");
+                grad.addColorStop(1, "#bfc7d4");
+                ctx.shadowColor = "rgba(0, 0, 0, 0.38)";
             }
-            ctx.shadowBlur = 7 * (1 - mf * 0.6);
-            ctx.shadowOffsetY = 2 * (1 - mf);
+            ctx.shadowBlur = 7;
+            ctx.shadowOffsetY = 2;
 
+            // Closed smooth organic hand-rolled snowball contour
+            const pts = [];
+            for (let i = 0; i < n; i++) {
+                const ang = (i / n) * Math.PI * 2;
+                const rad = r * lobes[i];
+                pts.push({ x: Math.cos(ang) * rad, y: Math.sin(ang) * rad });
+            }
             ctx.beginPath();
-            ctx.arc(0, 0, r, 0, Math.PI * 2);
+            const startMidX = (pts[n - 1].x + pts[0].x) * 0.5;
+            const startMidY = (pts[n - 1].y + pts[0].y) * 0.5;
+            ctx.moveTo(startMidX, startMidY);
+            for (let i = 0; i < n; i++) {
+                const next = pts[(i + 1) % n];
+                const midX = (pts[i].x + next.x) * 0.5;
+                const midY = (pts[i].y + next.y) * 0.5;
+                ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+            }
+            ctx.closePath();
             ctx.fillStyle = grad;
             ctx.fill();
-
-            // Subtle rotating snow-texture speckles so rolling rotation is clearly visible!
-            ctx.shadowBlur = 0;
-            ctx.shadowOffsetY = 0;
-            ctx.rotate(rot);
-            ctx.fillStyle = isLight ? "rgba(170, 145, 112, 0.22)" : "rgba(130, 142, 160, 0.28)";
-            for (let k = 0; k < 4; k++) {
-                const a = (k * Math.PI) / 2 + 0.4;
-                ctx.beginPath();
-                ctx.arc(Math.cos(a) * r * 0.48, Math.sin(a) * r * 0.48, Math.max(1, r * 0.13), 0, Math.PI * 2);
-                ctx.fill();
-            }
             ctx.restore();
         }
 
@@ -10337,6 +10375,7 @@ ${sourceSection}
                         y: picked.y,
                         r: picked.origR || picked.r,
                         rot: picked.rot,
+                        lobes: picked.lobes || makeSnowballLobes(),
                         vx: 0,
                         vy: 0,
                         lifted: false
@@ -10371,6 +10410,7 @@ ${sourceSection}
                         y: snowComposerRect.top - 7,
                         r: 7,
                         rot: 0,
+                        lobes: makeSnowballLobes(),
                         vx: 0,
                         vy: 0
                     };
@@ -10382,9 +10422,6 @@ ${sourceSection}
                         const scooped = scoopSnowPileRange(activeRollBall.x, pos.x);
                         if (scooped > 0) {
                             activeRollBall.r = Math.min(20, Math.sqrt(activeRollBall.r * activeRollBall.r + scooped * 3.2));
-                            if (Math.random() < 0.4) {
-                                spawnSnowPuff(pos.x, snowComposerRect.top - 2, 2, 48);
-                            }
                         }
                         activeRollBall.x = pos.x;
                         activeRollBall.y = snowComposerRect.top - activeRollBall.r * 0.72;
@@ -10407,30 +10444,14 @@ ${sourceSection}
                 try { strip.releasePointerCapture(ev.pointerId); } catch (e) {}
 
                 if (!snowPointer.dragged) {
-                    // Local Tap -> carve a crater ONLY around the tapped spot, then neighbors slide in after a brief pause!
+                    // Local Tap -> smoothly MELT down ONLY around the tapped spot (no burst/explosion!), then neighbors slide in
                     const pos = getLocalPos(ev);
                     if (snowComposerRect) {
                         const span = snowComposerRect.right - snowComposerRect.left;
                         const craterRadiusPx = Math.max(26, Math.min(44, span * 0.095));
                         const centerIdx = Math.max(0, Math.min(SNOW_PILE_COLS - 1, Math.round(((pos.x - snowComposerRect.left) / Math.max(1, span)) * (SNOW_PILE_COLS - 1))));
-                        let clearedAny = 0;
-
-                        for (let i = 0; i < SNOW_PILE_COLS; i++) {
-                            const px = snowComposerRect.left + (i / (SNOW_PILE_COLS - 1)) * span;
-                            const dist = Math.abs(px - pos.x);
-                            if (dist < craterRadiusPx && snowPile[i] > 0.1) {
-                                const falloff = Math.cos((dist / craterRadiusPx) * Math.PI * 0.5);
-                                const removeAmt = snowPile[i] * Math.min(1, falloff * 1.25);
-                                snowPile[i] = Math.max(0, snowPile[i] - removeAmt);
-                                clearedAny += removeAmt;
-                            }
-                        }
-
-                        if (clearedAny > 0.2) {
-                            spawnSnowPuff(pos.x, snowComposerRect.top - 3, 14, 125);
-                            // Schedule neighboring snow to slump/slide into the crater after ~0.55s
-                            snowCollapseZones.push({ centerIdx, delay: 0.55, elapsed: 0, duration: 2.6 });
-                        }
+                        snowMeltZones.push({ centerX: pos.x, radiusPx: craterRadiusPx, elapsed: 0, duration: 0.42 });
+                        snowCollapseZones.push({ centerIdx, delay: 0.72, elapsed: 0, duration: 2.6 });
                     }
                 } else if (activeRollBall) {
                     const throwSpeed = Math.hypot(snowPointer.vx, snowPointer.vy);
@@ -10447,6 +10468,7 @@ ${sourceSection}
                             r: activeRollBall.r,
                             origR: activeRollBall.r,
                             rot: activeRollBall.rot,
+                            lobes: activeRollBall.lobes || makeSnowballLobes(),
                             vx: launchVx,
                             vy: launchVy,
                             resting: false,
@@ -10465,6 +10487,7 @@ ${sourceSection}
                             r: activeRollBall.r,
                             origR: activeRollBall.r,
                             rot: activeRollBall.rot,
+                            lobes: activeRollBall.lobes || makeSnowballLobes(),
                             vx: 0,
                             vy: 0,
                             resting: true,
@@ -10485,10 +10508,10 @@ ${sourceSection}
             snowPile.fill(0);
             for (let i = 0; i < SNOW_PILE_COLS; i++) {
                 const u = i / (SNOW_PILE_COLS - 1);
-                // Natural gentle rolling hill profile, tapering smoothly at the rounded corners
-                const cornerTaper = Math.min(1, Math.pow(Math.sin(u * Math.PI), 0.38));
-                const waves = 0.82 + 0.14 * Math.sin(u * Math.PI * 5 + 0.4) + 0.08 * Math.sin(u * Math.PI * 11 + 1.7);
-                snowPileSeed[i] = SNOW_PILE_MAX * cornerTaper * waves;
+                // Smoothly tapers to 0 at both ends of the flat top edge (no snow on the curved corners)
+                const endFade = Math.pow(Math.sin(u * Math.PI), 0.48);
+                const waves = 0.84 + 0.12 * Math.sin(u * Math.PI * 5 + 0.4) + 0.06 * Math.sin(u * Math.PI * 11 + 1.7);
+                snowPileSeed[i] = SNOW_PILE_MAX * endFade * waves;
             }
         }
 
@@ -10520,6 +10543,23 @@ ${sourceSection}
             const strip = document.getElementById("snowInteractStrip");
             if (strip) strip.classList.toggle("is-ready", Boolean(snowActive && (maxH >= 1.4 || snowBalls.some(b => b.resting))));
             if (maxH < 0.35) return;
+
+            // Smooth silent local melt on tapped spots (gradually sinks downward — zero explosion!)
+            for (let m = snowMeltZones.length - 1; m >= 0; m--) {
+                const mz = snowMeltZones[m];
+                mz.elapsed += 0.016;
+                for (let i = 0; i < SNOW_PILE_COLS; i++) {
+                    const px = left + (i / (SNOW_PILE_COLS - 1)) * span;
+                    const dist = Math.abs(px - mz.centerX);
+                    if (dist < mz.radiusPx && snowPile[i] > 0.02) {
+                        const falloff = Math.cos((dist / mz.radiusPx) * Math.PI * 0.5);
+                        snowPile[i] = Math.max(0, snowPile[i] - snowPile[i] * 0.22 * falloff);
+                    }
+                }
+                if (mz.elapsed >= mz.duration) {
+                    snowMeltZones.splice(m, 1);
+                }
+            }
 
             // Gentle smoothing only outside freshly tapped craters, plus delayed avalanche slump from neighbors!
             const inWaitingCrater = (idx) => snowCollapseZones.some(z => z.elapsed < z.delay && Math.abs(idx - z.centerIdx) <= 7);
@@ -10558,46 +10598,61 @@ ${sourceSection}
                         }
                     }
                 }
-                // Occasional tiny tumbling snow crumb while sides slide down
-                if (Math.random() < 0.14) {
-                    const cx = left + (zone.centerIdx / (SNOW_PILE_COLS - 1)) * span;
-                    spawnSnowPuff(cx + (Math.random() - 0.5) * 28, top - 3, 1, 32);
-                }
             }
 
             const stepX = span / (SNOW_PILE_COLS - 1);
-            const baseDip = 2.6; // gently drapes over the top rim of the composer
+            const baseDip = 2.0;
+            const R = snowComposerRect.cornerR || 26;
+            const bLeft = snowComposerRect.boxLeft;
+            const bRight = snowComposerRect.boxRight;
+
+            // Exact circular arc matching .composer-box border-radius so snow curves 100% flush with zero overhang!
+            const cornerY = (px) => {
+                if (px < bLeft + R) {
+                    const dx = (bLeft + R) - px;
+                    return top + (R - Math.sqrt(Math.max(0, R * R - dx * dx)));
+                }
+                if (px > bRight - R) {
+                    const dx = px - (bRight - R);
+                    return top + (R - Math.sqrt(Math.max(0, R * R - dx * dx)));
+                }
+                return top;
+            };
+
+            const leftBaseY = cornerY(left);
+            const rightBaseY = cornerY(right);
 
             ctx.save();
             ctx.beginPath();
-            // Start at left rounded edge resting on the composer top
-            ctx.moveTo(left, top + baseDip);
+            // Start cleanly on the left curved border
+            ctx.moveTo(left, leftBaseY + 1.2);
 
-            // Smooth organic top crest (left -> right)
+            // Smooth organic top crest curving gracefully down along both rounded edges (left -> right)
             for (let i = 0; i < SNOW_PILE_COLS; i++) {
                 const px = left + i * stepX;
-                const py = top - snowPile[i];
+                const py = cornerY(px) - snowPile[i];
                 if (i === 0) {
-                    ctx.quadraticCurveTo(left - 2, top - snowPile[0] * 0.5, px, py);
+                    ctx.lineTo(px, py);
                 } else {
                     const prevX = left + (i - 1) * stepX;
-                    const prevY = top - snowPile[i - 1];
+                    const prevY = cornerY(prevX) - snowPile[i - 1];
                     ctx.quadraticCurveTo(prevX, prevY, (prevX + px) * 0.5, (prevY + py) * 0.5);
                 }
             }
-            ctx.lineTo(right, top - snowPile[SNOW_PILE_COLS - 1]);
-            ctx.quadraticCurveTo(right + 2, top - snowPile[SNOW_PILE_COLS - 1] * 0.5, right, top + baseDip);
+            ctx.lineTo(right, rightBaseY - snowPile[SNOW_PILE_COLS - 1]);
+            ctx.lineTo(right, rightBaseY + 1.2);
 
-            // Slightly wavy organic bottom rim hugging the top of the composer box (right -> left)
+            // Bottom rim following the exact rounded box arc (right -> left) with light natural edge wave
             for (let i = SNOW_PILE_COLS - 1; i >= 0; i--) {
                 const u = i / (SNOW_PILE_COLS - 1);
                 const px = left + i * stepX;
-                const rimWave = baseDip + Math.sin(u * Math.PI * 6 + 0.8) * 1.15 * Math.min(1, snowPile[i] / 5);
-                ctx.lineTo(px, top + rimWave);
+                const edgeWeight = Math.min(1, Math.min(u, 1 - u) / 0.14);
+                const rimDip = (baseDip * edgeWeight + 0.9) + Math.sin(u * Math.PI * 6 + 0.8) * 0.9 * edgeWeight * Math.min(1, snowPile[i] / 5);
+                ctx.lineTo(px, cornerY(px) + rimDip);
             }
             ctx.closePath();
 
-            const grad = ctx.createLinearGradient(0, top - SNOW_PILE_MAX, 0, top + baseDip + 2);
+            const grad = ctx.createLinearGradient(0, top - SNOW_PILE_MAX, 0, Math.max(leftBaseY, rightBaseY) + 3);
             if (isLight) {
                 grad.addColorStop(0, "rgba(255, 255, 255, 0.98)");
                 grad.addColorStop(0.65, "rgba(255, 252, 246, 0.95)");
@@ -10680,31 +10735,45 @@ ${sourceSection}
             };
         }
 
+        function updateSnowComposerRect() {
+            const canvas = document.getElementById("chatSnowCanvas");
+            const ws = canvas && canvas.parentElement;
+            const form = document.getElementById("chatForm");
+            if (!ws || !form) { snowComposerRect = null; return; }
+            const wsRect = ws.getBoundingClientRect();
+            const fr = form.getBoundingClientRect();
+            const cs = window.getComputedStyle(form);
+            const cornerR = Math.min(28, Math.max(14, parseFloat(cs.borderTopLeftRadius) || 26));
+            const boxLeft = fr.left - wsRect.left;
+            const boxRight = fr.right - wsRect.left;
+            snowComposerRect = {
+                boxLeft,
+                boxRight,
+                cornerR,
+                left: boxLeft + cornerR,
+                right: boxRight - cornerR,
+                top: fr.top - wsRect.top + 1,
+                bottom: fr.bottom - wsRect.top - 12
+            };
+        }
+
         function measureSnowBounds() {
             const canvas = document.getElementById("chatSnowCanvas");
             const ws = canvas && canvas.parentElement;
             if (!canvas || !ws) return;
             const dpr = Math.min(window.devicePixelRatio || 1, 3);
             const wsRect = ws.getBoundingClientRect();
-            snowWidth = Math.max(1, wsRect.width);
-            snowHeight = Math.max(1, wsRect.height);
-            canvas.width = Math.round(snowWidth * dpr);
-            canvas.height = Math.round(snowHeight * dpr);
-            const ctx = canvas.getContext("2d");
-            if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-            const form = document.getElementById("chatForm");
-            if (form) {
-                const fr = form.getBoundingClientRect();
-                snowComposerRect = {
-                    left: fr.left - wsRect.left + 2,
-                    right: fr.right - wsRect.left - 2,
-                    top: fr.top - wsRect.top + 1,
-                    bottom: fr.bottom - wsRect.top - 12
-                };
-            } else {
-                snowComposerRect = null;
+            const newW = Math.max(1, wsRect.width);
+            const newH = Math.max(1, wsRect.height);
+            if (Math.abs(newW - snowWidth) > 0.5 || Math.abs(newH - snowHeight) > 0.5 || canvas.width === 0) {
+                snowWidth = newW;
+                snowHeight = newH;
+                canvas.width = Math.round(snowWidth * dpr);
+                canvas.height = Math.round(snowHeight * dpr);
+                const ctx = canvas.getContext("2d");
+                if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             }
+            updateSnowComposerRect();
         }
 
         function spawnSnowFlake(randomY = false) {
@@ -10774,6 +10843,8 @@ ${sourceSection}
             const dt = snowLastTs ? Math.min(0.045, (ts - snowLastTs) / 1000) : 0.016;
             snowLastTs = ts;
 
+            // Keep canvas & composer top edge locked pixel-for-pixel even when mobile keyboard opens/closes!
+            measureSnowBounds();
             ctx.clearRect(0, 0, snowWidth, snowHeight);
             const isLight = document.documentElement.getAttribute("data-theme") === "light";
             const spriteSet = isLight ? snowSprites.light : snowSprites.dark;
@@ -10876,44 +10947,19 @@ ${sourceSection}
             // Update & render snowballs:
             // - Resting snowballs stay solid on the rim for 10 seconds, then gently melt into the snow pile
             // - Thrown/dropped-from-high snowballs stay solid in air and melt on impact with the snow pile
-            const gravity = 460;
+            const gravity = 1350;
             for (let i = snowBalls.length - 1; i >= 0; i--) {
                 const b = snowBalls[i];
 
                 if (b.resting) {
                     b.restLife += dt;
                     if (b.restLife >= b.maxRestLife) {
-                        depositSnowAt(b.x, (b.origR || 10) * 0.42);
+                        // After 10 seconds, naturally crumbles & scatters across the snowy ground!
+                        crumbleSnowballOnGround(b.x, b.y, b.origR || b.r);
                         snowBalls.splice(i, 1);
                         continue;
                     }
-                    // Realistic melting animation during the final 2.2s: flattens/slumps smoothly into snow + frost shimmer
-                    const meltDuration = 2.2;
-                    const meltStart = b.maxRestLife - meltDuration;
-                    if (b.restLife > meltStart) {
-                        const meltFrac = Math.min(1, (b.restLife - meltStart) / meltDuration);
-                        b.meltFrac = meltFrac;
-                        b.r = b.origR || b.r;
-                        if (snowComposerRect) {
-                            b.y = snowComposerRect.top - b.r * 0.72;
-                            depositSnowAt(b.x, dt * 0.9);
-                        }
-                        if (Math.random() < 0.22) {
-                            snowPuffs.push({
-                                x: b.x + (Math.random() - 0.5) * b.r * 1.6,
-                                y: b.y + b.r * 0.2,
-                                vx: (Math.random() - 0.5) * 18,
-                                vy: -14 - Math.random() * 20,
-                                r: 0.9 + Math.random() * 1.1,
-                                life: 0,
-                                maxLife: 0.45 + Math.random() * 0.35,
-                                softSnow: true
-                            });
-                        }
-                    } else {
-                        b.meltFrac = 0;
-                        if (snowComposerRect) b.y = snowComposerRect.top - b.r * 0.72;
-                    }
+                    if (snowComposerRect) b.y = snowComposerRect.top - b.r * 0.72;
                     drawSnowball(ctx, b, isLight);
                     continue;
                 }
@@ -10943,7 +10989,7 @@ ${sourceSection}
                     b.y += b.vy * dt;
                     b.rot += (b.vx / Math.max(6, b.r)) * dt;
 
-                    // Landed from above onto the snow accumulation area -> splat/melt into soft snow & merge into the pile!
+                    // Landed from above onto the snow accumulation area -> realistically crumbles & scatters along the ground!
                     if (
                         snowComposerRect &&
                         b.vy > 0 &&
@@ -10952,19 +10998,8 @@ ${sourceSection}
                         b.y + b.r * 0.6 >= snowComposerRect.top &&
                         b.y - b.r <= snowComposerRect.top + 18
                     ) {
-                        depositSnowAt(b.x, b.r * 0.65);
-                        for (let p = 0; p < 16; p++) {
-                            snowPuffs.push({
-                                x: b.x + (Math.random() - 0.5) * b.r * 1.4,
-                                y: snowComposerRect.top - 2,
-                                vx: (Math.random() - 0.5) * 115,
-                                vy: -25 - Math.random() * 75,
-                                r: 1.1 + Math.random() * 1.7,
-                                life: 0,
-                                maxLife: 0.55 + Math.random() * 0.55,
-                                softSnow: true
-                            });
-                        }
+                        const hitX = Math.max(snowComposerRect.left + 4, Math.min(snowComposerRect.right - 4, b.x));
+                        crumbleSnowballOnGround(hitX, snowComposerRect.top, b.origR || b.r);
                         snowBalls.splice(i, 1);
                         continue;
                     }
@@ -10978,7 +11013,7 @@ ${sourceSection}
                 drawSnowball(ctx, b, isLight);
             }
 
-            // Update & render tap/roll/falling fine snow particles
+            // Update & render ground-scattered snow clumps & crumbs
             for (let i = snowPuffs.length - 1; i >= 0; i--) {
                 const p = snowPuffs[i];
                 p.life += dt;
@@ -10986,20 +11021,39 @@ ${sourceSection}
                     snowPuffs.splice(i, 1);
                     continue;
                 }
-                if (p.softSnow) {
-                    // Gentle soft powder snow drifting smoothly downward
-                    p.vy = Math.min(72, p.vy + 38 * dt);
-                    p.x += (p.vx + Math.sin(t * 2.1 + i) * 10) * dt;
-                    p.y += p.vy * dt;
+                if (p.groundScatter) {
+                    if (!p.grounded) {
+                        p.vy += 680 * dt;
+                        p.vx *= Math.pow(0.94, dt * 60);
+                        p.x += p.vx * dt;
+                        p.y += p.vy * dt;
+                        if (p.y >= p.groundY) {
+                            p.y = p.groundY;
+                            p.grounded = true;
+                            p.vx *= 0.35;
+                            p.vy = 0;
+                            depositSnowAt(p.x, p.r * 0.08);
+                        }
+                    } else {
+                        // Gently slide to a stop on the ground, then fade smoothly into the snow layer
+                        p.vx *= Math.pow(0.84, dt * 60);
+                        p.x += p.vx * dt;
+                    }
+                    const fadeStart = 0.55;
+                    const prog = p.life / p.maxLife;
+                    const a = prog > fadeStart ? Math.max(0, 1 - (prog - fadeStart) / (1 - fadeStart)) : 1;
+                    const d = p.r * 2.25;
+                    ctx.globalAlpha = a * 0.94;
+                    ctx.drawImage(dotSprite, p.x - d * 0.5, p.y - d * 0.5, d, d);
                 } else {
                     p.vy += 320 * dt;
                     p.x += p.vx * dt;
                     p.y += p.vy * dt;
+                    const a = Math.max(0, 1 - p.life / p.maxLife);
+                    const d = p.r * 2.2;
+                    ctx.globalAlpha = a * 0.9;
+                    ctx.drawImage(dotSprite, p.x - d * 0.5, p.y - d * 0.5, d, d);
                 }
-                const a = Math.max(0, 1 - p.life / p.maxLife);
-                const d = p.r * 2.2;
-                ctx.globalAlpha = a * (p.softSnow ? 0.78 : 0.92);
-                ctx.drawImage(dotSprite, p.x - d * 0.5, p.y - d * 0.5, d, d);
             }
             ctx.globalAlpha = 1;
 
@@ -11040,6 +11094,7 @@ ${sourceSection}
                         snowRafId = null;
                         resetSnowPile();
                         snowCollapseZones = [];
+                        snowMeltZones = [];
                         snowBalls = [];
                         snowPuffs = [];
                         const ctx = canvas.getContext("2d");
@@ -11080,6 +11135,7 @@ ${sourceSection}
                 document.documentElement.style.setProperty("--app-h", Math.round(targetH) + "px");
                 document.documentElement.style.setProperty("--app-top", Math.round(targetTop) + "px");
             }
+            if (snowActive) measureSnowBounds();
 
             if (isKeyboardOpen && !wasKeyboardOpen) {
                 const active = getActiveChat();
