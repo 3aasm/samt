@@ -1626,18 +1626,43 @@
 		}
 
 		@keyframes owlSnowHit {
-			0% { transform: translate3d(0, 0, 0) rotate(0deg); }
-			22% { transform: translate3d(-5px, -3px, 0) rotate(-11deg) scale(0.95); }
-			52% { transform: translate3d(4px, 1px, 0) rotate(8deg) scale(1.03); }
-			80% { transform: translate3d(-2px, 0, 0) rotate(-4deg); }
-			100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+			0% {
+				transform: translate3d(0, 0, 0) rotate(0deg);
+			}
+
+			22% {
+				transform: translate3d(-5px, -3px, 0) rotate(-11deg) scale(0.95);
+			}
+
+			52% {
+				transform: translate3d(4px, 1px, 0) rotate(8deg) scale(1.03);
+			}
+
+			80% {
+				transform: translate3d(-2px, 0, 0) rotate(-4deg);
+			}
+
+			100% {
+				transform: translate3d(0, 0, 0) rotate(0deg);
+			}
 		}
 
 		@keyframes owlWindupThrow {
-			0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
-			45% { transform: translate3d(6px, -2px, 0) rotate(14deg) scale(1.04); }
-			72% { transform: translate3d(-6px, 3px, 0) rotate(-13deg) scale(1.07); }
-			100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+			0% {
+				transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+			}
+
+			45% {
+				transform: translate3d(6px, -2px, 0) rotate(14deg) scale(1.04);
+			}
+
+			72% {
+				transform: translate3d(-6px, 3px, 0) rotate(-13deg) scale(1.07);
+			}
+
+			100% {
+				transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+			}
 		}
 
 		.owl-back-ball {
@@ -1660,10 +1685,25 @@
 		}
 
 		@keyframes owlPullSnowball {
-			0% { opacity: 0; transform: translate3d(-50%, 2px, 0) scale(0.4); }
-			20% { opacity: 1; transform: translate3d(-12px, -2px, 0) scale(0.75); }
-			65% { opacity: 1; transform: translate3d(26px, -10px, 0) scale(1.08); }
-			100% { opacity: 0; transform: translate3d(8px, -16px, 0) scale(1.18); }
+			0% {
+				opacity: 0;
+				transform: translate3d(-50%, 2px, 0) scale(0.4);
+			}
+
+			20% {
+				opacity: 1;
+				transform: translate3d(-12px, -2px, 0) scale(0.75);
+			}
+
+			65% {
+				opacity: 1;
+				transform: translate3d(26px, -10px, 0) scale(1.08);
+			}
+
+			100% {
+				opacity: 0;
+				transform: translate3d(8px, -16px, 0) scale(1.18);
+			}
 		}
 
 		.owl-splat-canvas {
@@ -1685,11 +1725,25 @@
 		}
 
 		@keyframes screenSnowShake {
-			0% { transform: translate3d(0, 0, 0); }
-			25% { transform: translate3d(-4px, 3px, 0); }
-			55% { transform: translate3d(3px, -2px, 0); }
-			80% { transform: translate3d(-1.5px, 1px, 0); }
-			100% { transform: translate3d(0, 0, 0); }
+			0% {
+				transform: translate3d(0, 0, 0);
+			}
+
+			25% {
+				transform: translate3d(-4px, 3px, 0);
+			}
+
+			55% {
+				transform: translate3d(3px, -2px, 0);
+			}
+
+			80% {
+				transform: translate3d(-1.5px, 1px, 0);
+			}
+
+			100% {
+				transform: translate3d(0, 0, 0);
+			}
 		}
 
 		.owl-perch-branch {
@@ -3074,12 +3128,253 @@
 		}
 
 		.stepper-val {
-			min-width: 20px;
+			min-width: 28px;
+			height: 26px;
+			padding: 0 6px;
+			border-radius: 8px;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
 			text-align: center;
 			font-family: var(--font-mono);
-			font-size: 12px;
+			font-size: 12.5px;
 			font-weight: 600;
 			color: var(--text-primary);
+			background: transparent;
+			border: 1px solid transparent;
+			cursor: pointer;
+			transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+		}
+
+		.stepper-val:hover {
+			background: var(--bg-hover);
+			border-color: var(--accent-border);
+			color: var(--accent);
+		}
+
+		/* =====================================================================
+		   3D SCROLL WHEEL NUMBER PICKER (iOS Bottom Sheet / Android / Desktop)
+		   ===================================================================== */
+		.wheel-modal-overlay {
+			z-index: 260;
+			padding: 16px;
+		}
+
+		.wheel-card {
+			width: 100%;
+			max-width: 306px;
+			padding: 14px 16px 16px;
+			border-radius: 24px;
+			background: #1C1C1C;
+			border: 1px solid rgba(255, 255, 255, 0.08);
+			box-shadow: 0 22px 54px rgba(0, 0, 0, 0.62), 0 4px 14px rgba(0, 0, 0, 0.36);
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+			transform: translate3d(0, 14px, 0) scale(0.96);
+			transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+		}
+
+		[data-theme="light"] .wheel-card {
+			background: var(--bg-surface);
+			border-color: var(--border-default);
+			box-shadow: 0 20px 44px rgba(45, 32, 16, 0.18), 0 2px 10px rgba(45, 32, 16, 0.08);
+		}
+
+		.wheel-modal-overlay.is-open .wheel-card {
+			transform: translate3d(0, 0, 0) scale(1);
+		}
+
+		.wheel-handle {
+			display: none;
+			width: 38px;
+			height: 4px;
+			border-radius: 999px;
+			background: rgba(255, 255, 255, 0.18);
+			margin: 0 auto 2px;
+		}
+
+		[data-theme="light"] .wheel-handle {
+			background: rgba(34, 26, 18, 0.16);
+		}
+
+		@media (max-width: 639px) {
+			.wheel-modal-overlay {
+				align-items: flex-end;
+				padding: 0;
+			}
+
+			.wheel-card {
+				max-width: 100%;
+				border-radius: 26px 26px 0 0;
+				border-bottom: none;
+				padding: 10px 18px calc(18px + var(--sab));
+				transform: translate3d(0, 100%, 0);
+			}
+
+			.wheel-handle {
+				display: block;
+			}
+		}
+
+		.wheel-head {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 10px;
+		}
+
+		.wheel-head-meta {
+			display: flex;
+			flex-direction: column;
+			gap: 2px;
+			text-align: center;
+			flex: 1;
+		}
+
+		.wheel-title {
+			font-size: 14px;
+			font-weight: 600;
+			color: var(--text-primary);
+		}
+
+		.wheel-sub {
+			font-size: 11.5px;
+			color: var(--text-muted);
+		}
+
+		.wheel-action-link {
+			height: 32px;
+			padding: 0 10px;
+			border-radius: 10px;
+			font-size: 13px;
+			font-weight: 600;
+			color: var(--text-secondary);
+			transition: background 0.14s ease, color 0.14s ease;
+		}
+
+		.wheel-action-link:hover {
+			background: var(--bg-hover);
+			color: var(--text-primary);
+		}
+
+		.wheel-action-link.is-confirm {
+			color: var(--accent);
+		}
+
+		.wheel-drum-wrap {
+			position: relative;
+			height: 220px;
+			overflow: hidden;
+			user-select: none;
+			-webkit-user-select: none;
+			perspective: 900px;
+		}
+
+		.wheel-drum-wrap::before,
+		.wheel-drum-wrap::after {
+			content: "";
+			position: absolute;
+			left: 0;
+			right: 0;
+			height: 78px;
+			pointer-events: none;
+			z-index: 3;
+		}
+
+		.wheel-drum-wrap::before {
+			top: 0;
+			background: linear-gradient(to bottom, #1C1C1C 10%, rgba(28, 28, 28, 0));
+		}
+
+		.wheel-drum-wrap::after {
+			bottom: 0;
+			background: linear-gradient(to top, #1C1C1C 10%, rgba(28, 28, 28, 0));
+		}
+
+		[data-theme="light"] .wheel-drum-wrap::before {
+			background: linear-gradient(to bottom, var(--bg-surface) 10%, rgba(255, 255, 255, 0));
+		}
+
+		[data-theme="light"] .wheel-drum-wrap::after {
+			background: linear-gradient(to top, var(--bg-surface) 10%, rgba(255, 255, 255, 0));
+		}
+
+		.wheel-highlight-bar {
+			position: absolute;
+			left: 6px;
+			right: 6px;
+			top: 50%;
+			height: 44px;
+			transform: translateY(-50%);
+			border-radius: 13px;
+			background: rgba(255, 255, 255, 0.065);
+			border: 1px solid rgba(255, 255, 255, 0.09);
+			pointer-events: none;
+			z-index: 1;
+		}
+
+		[data-theme="light"] .wheel-highlight-bar {
+			background: rgba(34, 26, 18, 0.055);
+			border-color: var(--border-default);
+		}
+
+		.wheel-scroller {
+			position: relative;
+			z-index: 2;
+			height: 100%;
+			overflow-y: auto;
+			scroll-snap-type: y mandatory;
+			-webkit-overflow-scrolling: touch;
+			scrollbar-width: none;
+			cursor: grab;
+			touch-action: pan-y;
+		}
+
+		.wheel-scroller:active {
+			cursor: grabbing;
+		}
+
+		.wheel-scroller::-webkit-scrollbar {
+			display: none;
+		}
+
+		.wheel-spacer {
+			height: 88px;
+			flex-shrink: 0;
+		}
+
+		.wheel-item {
+			height: 44px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			scroll-snap-align: center;
+			font-family: var(--font-brand);
+			font-size: 21px;
+			font-weight: 600;
+			color: var(--text-secondary);
+			transition: color 0.12s ease;
+			will-change: transform, opacity;
+			cursor: pointer;
+		}
+
+		.wheel-item.is-selected {
+			color: var(--text-primary);
+			font-weight: 700;
+		}
+
+		.wheel-desktop-hint {
+			display: none;
+			justify-content: center;
+			font-size: 11px;
+			color: var(--text-muted);
+		}
+
+		@media (min-width: 640px) and (pointer: fine) {
+			.wheel-desktop-hint {
+				display: flex;
+			}
 		}
 
 		.cap-badge {
@@ -3154,6 +3449,21 @@
 			color: var(--danger);
 			background: var(--danger-soft);
 			box-shadow: 0 0 0 3px var(--danger-soft);
+			animation: micRecordPulse 1.35s ease-in-out infinite;
+		}
+
+		.composer-mic-btn.is-transcribing {
+			color: var(--accent);
+			background: var(--accent-soft);
+		}
+
+		@keyframes micRecordPulse {
+			0%, 100% {
+				box-shadow: 0 0 0 2px var(--danger-soft);
+			}
+			50% {
+				box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.22);
+			}
 		}
 
 		.composer-bar {
@@ -3680,6 +3990,139 @@
 			display: flex;
 			flex-direction: column;
 			gap: 16px;
+		}
+
+		/* Unified Profile-Card Aesthetic for Dedicated Quiz & Summary Pages */
+		.dedicated-page .surface-card,
+		.dedicated-page .summary-module,
+		.dedicated-page .results-card {
+			background: #1C1C1C;
+			border: 1px solid rgba(255, 255, 255, 0.08);
+			border-radius: 24px;
+			box-shadow: 0 18px 42px rgba(0, 0, 0, 0.44), 0 2px 10px rgba(0, 0, 0, 0.26);
+		}
+
+		[data-theme="light"] .dedicated-page .surface-card,
+		[data-theme="light"] .dedicated-page .summary-module,
+		[data-theme="light"] .dedicated-page .results-card {
+			background: var(--bg-surface);
+			border-color: var(--border-default);
+			box-shadow: 0 16px 36px rgba(45, 32, 16, 0.14), 0 2px 8px rgba(45, 32, 16, 0.06);
+		}
+
+		.dedicated-page .question-card,
+		.dedicated-page .concept-card,
+		.dedicated-page .stat-tile {
+			border-radius: 16px;
+			background: rgba(255, 255, 255, 0.045);
+			border: 1px solid rgba(255, 255, 255, 0.08);
+		}
+
+		[data-theme="light"] .dedicated-page .question-card,
+		[data-theme="light"] .dedicated-page .concept-card,
+		[data-theme="light"] .dedicated-page .stat-tile {
+			background: var(--bg-input);
+			border-color: var(--border-default);
+		}
+
+		.dedicated-page .question-card.is-correct {
+			border-color: var(--sage-border);
+		}
+
+		.dedicated-page .question-card.is-wrong {
+			border-color: var(--danger-border);
+		}
+
+		.dedicated-page .field-input,
+		.dedicated-page .essay-textarea,
+		.dedicated-page .summary-search {
+			border-radius: 14px;
+			background: rgba(255, 255, 255, 0.05);
+			border: 1px solid rgba(255, 255, 255, 0.09);
+		}
+
+		[data-theme="light"] .dedicated-page .field-input,
+		[data-theme="light"] .dedicated-page .essay-textarea,
+		[data-theme="light"] .dedicated-page .summary-search {
+			background: var(--bg-input);
+			border-color: var(--border-default);
+		}
+
+		.dedicated-page .opt-label,
+		.dedicated-page .tf-pill {
+			border-radius: 14px;
+			background: rgba(255, 255, 255, 0.04);
+			border: 1px solid rgba(255, 255, 255, 0.08);
+		}
+
+		[data-theme="light"] .dedicated-page .opt-label,
+		[data-theme="light"] .dedicated-page .tf-pill {
+			background: var(--bg-surface);
+			border-color: var(--border-default);
+		}
+
+		.dedicated-page .opt-label:hover,
+		.dedicated-page .tf-pill:hover {
+			background: rgba(255, 255, 255, 0.08);
+			border-color: rgba(255, 255, 255, 0.14);
+		}
+
+		[data-theme="light"] .dedicated-page .opt-label:hover,
+		[data-theme="light"] .dedicated-page .tf-pill:hover {
+			background: var(--bg-elevated);
+			border-color: var(--accent-border);
+		}
+
+		.dedicated-page .btn {
+			border-radius: 14px;
+			font-weight: 600;
+		}
+
+		.dedicated-page .feedback-box,
+		.dedicated-page .model-ans-box,
+		.dedicated-page .essay-ai-eval {
+			border-radius: 14px;
+		}
+
+		.dedicated-page .summary-module-head {
+			padding: 16px 20px;
+		}
+
+		.dedicated-page .summary-body-inner {
+			padding: 16px 20px 20px;
+			border-top-color: rgba(255, 255, 255, 0.07);
+		}
+
+		[data-theme="light"] .dedicated-page .summary-body-inner {
+			border-top-color: var(--border-subtle);
+		}
+
+		.dedicated-page .summary-index {
+			border-radius: 10px;
+		}
+
+		.dedicated-page .mini-segmented {
+			border-radius: 999px;
+			padding: 3px;
+			gap: 3px;
+			background: rgba(255, 255, 255, 0.05);
+			border: 1px solid rgba(255, 255, 255, 0.08);
+		}
+
+		[data-theme="light"] .dedicated-page .mini-segmented {
+			background: var(--bg-input);
+			border-color: var(--border-default);
+		}
+
+		.dedicated-page .mini-seg-btn {
+			border-radius: 999px;
+			padding: 0 13px;
+			height: 28px;
+			font-weight: 600;
+		}
+
+		.dedicated-page .filter-pill {
+			border-radius: 999px;
 		}
 
 		/* =====================================================================
@@ -4239,6 +4682,121 @@
 			display: flex;
 			flex-direction: column;
 			gap: 4px;
+		}
+
+		.essay-action-bar {
+			display: flex;
+			align-items: center;
+			flex-wrap: wrap;
+			gap: 8px;
+			margin-top: 2px;
+		}
+
+		.essay-ai-btn {
+			height: 30px;
+			padding: 0 11px;
+			border-radius: 999px;
+			background: var(--accent-soft);
+			border: 1px solid var(--accent-border);
+			color: var(--accent);
+			font-size: 12px;
+			font-weight: 600;
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			cursor: pointer;
+			transition: background 0.16s ease, opacity 0.16s ease;
+		}
+
+		.essay-ai-btn:hover {
+			opacity: 0.9;
+		}
+
+		.essay-ai-btn:disabled {
+			opacity: 0.55;
+			cursor: wait;
+		}
+
+		.essay-ai-eval {
+			margin-top: 6px;
+			padding: 12px 14px;
+			border-radius: 12px;
+			background: var(--bg-surface);
+			border: 1px solid var(--border-default);
+			font-size: 12.5px;
+			line-height: 1.7;
+			color: var(--text-primary);
+			display: flex;
+			flex-direction: column;
+			gap: 7px;
+		}
+
+		.essay-ai-eval.is-good {
+			background: var(--sage-soft);
+			border-color: var(--sage-border);
+		}
+
+		.essay-ai-eval.is-mid {
+			background: var(--accent-soft);
+			border-color: var(--accent-border);
+		}
+
+		.essay-ai-eval.is-low {
+			background: var(--danger-soft);
+			border-color: var(--danger-border);
+		}
+
+		.essay-ai-head {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px;
+			flex-wrap: wrap;
+		}
+
+		.essay-ai-title {
+			font-weight: 600;
+			font-size: 12.5px;
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+		}
+
+		.essay-ai-score-pill {
+			padding: 2px 9px;
+			border-radius: 999px;
+			font-size: 12px;
+			font-weight: 700;
+			font-family: var(--font-brand);
+			background: var(--bg-elevated);
+			border: 1px solid var(--border-default);
+			color: var(--text-primary);
+		}
+
+		.essay-ai-eval.is-good .essay-ai-score-pill {
+			color: var(--sage);
+			border-color: var(--sage-border);
+		}
+
+		.essay-ai-eval.is-mid .essay-ai-score-pill {
+			color: var(--accent);
+			border-color: var(--accent-border);
+		}
+
+		.essay-ai-eval.is-low .essay-ai-score-pill {
+			color: var(--danger);
+			border-color: var(--danger-border);
+		}
+
+		.essay-ai-line {
+			margin: 0;
+			font-size: 12.5px;
+			color: var(--text-primary);
+		}
+
+		.essay-ai-line strong {
+			color: var(--text-secondary);
+			font-weight: 600;
 		}
 
 		.results-card {
@@ -6331,7 +6889,7 @@
 						<div class="quiz-block-head">
 							<div>
 								<h3 class="quiz-block-title">الأسئلة المقالية</h3>
-								<p class="quiz-block-sub">أجب بإيجاز ثم قارن إجابتك بنموذج الإجابة الإرشادي</p>
+								<p class="quiz-block-sub">أجب بإيجاز ثم قارن إجابتك بنموذج الإجابة </p>
 							</div>
 							<span id="essayMarksBadge" class="marks-pill">3 أسئلة</span>
 						</div>
@@ -6701,6 +7259,28 @@
 					onclick="closeModal('renameModal')">إلغاء</button>
 				<button type="button" class="rename-card-btn is-save" onclick="confirmRenameChat()">حفظ</button>
 			</div>
+		</div>
+	</div>
+
+	<div id="numberWheelModal" class="modal-overlay wheel-modal-overlay"
+		onclick="if(event.target===this) closeNumberWheelPicker()">
+		<div class="wheel-card" role="dialog" aria-modal="true" aria-labelledby="wheelModalTitle">
+			<div class="wheel-handle" aria-hidden="true"></div>
+			<div class="wheel-head">
+				<button type="button" class="wheel-action-link" onclick="closeNumberWheelPicker()">إلغاء</button>
+				<div class="wheel-head-meta">
+					<span id="wheelModalTitle" class="wheel-title">اختر العدد</span>
+					<span id="wheelModalSub" class="wheel-sub">الحد الأقصى المتاح: 30</span>
+				</div>
+				<button type="button" class="wheel-action-link is-confirm"
+					onclick="confirmNumberWheelPicker()">تم</button>
+			</div>
+			<div class="wheel-drum-wrap">
+				<div class="wheel-highlight-bar" aria-hidden="true"></div>
+				<div id="wheelScroller" class="wheel-scroller" tabindex="0" role="listbox"
+					aria-label="عجلة اختيار عدد الأسئلة"></div>
+			</div>
+			<div class="wheel-desktop-hint">مرّر بعجلة الماوس أو اسحب للأعلى والأسفل</div>
 		</div>
 	</div>
 
@@ -7906,7 +8486,7 @@ ${sourceSection}
 	{ "id": "tf_1", "q": "نص العبارة.", "ans": "T", "exp": "توضيح سبب الصواب أو الخطأ." }
   ],
   "essay": [
-	{ "id": "essay_1", "q": "سؤال مقالي تحليلي؟", "marks": "تقييم ذاتي", "model": ["نقطة نموذجية أولى", "نقطة نموذجية ثانية", "نقطة نموذجية ثالثة"] }
+	{ "id": "essay_1", "q": "سؤال مقالي تحليلي؟", "marks": "5 درجات", "model": ["نقطة نموذجية أولى", "نقطة نموذجية ثانية", "نقطة نموذجية ثالثة"] }
   ]
 }`;
 
@@ -8379,7 +8959,7 @@ ${sourceSection}
 								</div>
 								<div class="stepper-group">
 									<button type="button" class="stepper-btn" onclick="stepCustomQuizCount('mcq', -1)" ${quizConfig.mcq <= 0 ? "disabled" : ""}>−</button>
-									<span class="stepper-val">${quizConfig.mcq}</span>
+									<button type="button" class="stepper-val" onclick="openNumberWheelPicker('mcq')" title="انقر لاختيار العدد من العجلة">${quizConfig.mcq}</button>
 									<button type="button" class="stepper-btn" onclick="stepCustomQuizCount('mcq', 1)" ${sum >= MAX_QUIZ_QUESTIONS ? "disabled" : ""}>+</button>
 								</div>
 							</div>
@@ -8391,7 +8971,7 @@ ${sourceSection}
 								</div>
 								<div class="stepper-group">
 									<button type="button" class="stepper-btn" onclick="stepCustomQuizCount('tf', -1)" ${quizConfig.tf <= 0 ? "disabled" : ""}>−</button>
-									<span class="stepper-val">${quizConfig.tf}</span>
+									<button type="button" class="stepper-val" onclick="openNumberWheelPicker('tf')" title="انقر لاختيار العدد من العجلة">${quizConfig.tf}</button>
 									<button type="button" class="stepper-btn" onclick="stepCustomQuizCount('tf', 1)" ${sum >= MAX_QUIZ_QUESTIONS ? "disabled" : ""}>+</button>
 								</div>
 							</div>
@@ -8403,7 +8983,7 @@ ${sourceSection}
 								</div>
 								<div class="stepper-group">
 									<button type="button" class="stepper-btn" onclick="stepCustomQuizCount('essay', -1)" ${quizConfig.essay <= 0 ? "disabled" : ""}>−</button>
-									<span class="stepper-val">${quizConfig.essay}</span>
+									<button type="button" class="stepper-val" onclick="openNumberWheelPicker('essay')" title="انقر لاختيار العدد من العجلة">${quizConfig.essay}</button>
 									<button type="button" class="stepper-btn" onclick="stepCustomQuizCount('essay', 1)" ${sum >= MAX_QUIZ_QUESTIONS ? "disabled" : ""}>+</button>
 								</div>
 							</div>
@@ -8491,6 +9071,189 @@ ${sourceSection}
 			if (sum - quizConfig[field] + next < 1) return; // keep at least 1 question
 			quizConfig[field] = next;
 			renderToolConfigPanel();
+		}
+
+		/* -------------------------------------------------------------------
+		   5B. 3D SCROLL WHEEL NUMBER PICKER (iOS / Android / Desktop)
+		   ------------------------------------------------------------------- */
+		const WHEEL_ITEM_H = 44;
+		let wheelPickerState = { field: null, min: 0, max: 30, value: 0, lastSnapped: -1, rafId: null };
+
+		function bindWheelScrollerEvents(scroller) {
+			if (!scroller || scroller.dataset.wheelBound) return;
+			scroller.dataset.wheelBound = "1";
+
+			const updateDrumVisuals = () => {
+				wheelPickerState.rafId = null;
+				const scrollTop = scroller.scrollTop;
+				const idxFloat = scrollTop / WHEEL_ITEM_H;
+				const items = scroller.querySelectorAll(".wheel-item");
+				const snappedIdx = Math.max(0, Math.min(items.length - 1, Math.round(idxFloat)));
+				const newVal = wheelPickerState.min + snappedIdx;
+
+				if (newVal !== wheelPickerState.lastSnapped) {
+					wheelPickerState.lastSnapped = newVal;
+					wheelPickerState.value = newVal;
+					if (navigator.vibrate) {
+						try { navigator.vibrate(6); } catch (e) { }
+					}
+				}
+
+				for (let i = 0; i < items.length; i++) {
+					const dist = i - idxFloat;
+					const absD = Math.abs(dist);
+					const rotX = Math.max(-62, Math.min(62, -dist * 22));
+					const scale = Math.max(0.76, 1 - absD * 0.085);
+					const opacity = Math.max(0.18, 1 - absD * 0.3);
+					items[i].style.transform = `rotateX(${rotX.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+					items[i].style.opacity = opacity.toFixed(2);
+					items[i].classList.toggle("is-selected", i === snappedIdx);
+				}
+			};
+
+			scroller._updateDrumVisuals = updateDrumVisuals;
+
+			scroller.addEventListener("scroll", () => {
+				if (!wheelPickerState.rafId) {
+					wheelPickerState.rafId = requestAnimationFrame(updateDrumVisuals);
+				}
+			}, { passive: true });
+
+			// Desktop mouse-wheel smooth 1-step ticking
+			let wheelLock = false;
+			scroller.addEventListener("wheel", (e) => {
+				if (Math.abs(e.deltaY) < 2) return;
+				e.preventDefault();
+				if (wheelLock) return;
+				wheelLock = true;
+				const dir = e.deltaY > 0 ? 1 : -1;
+				const targetVal = Math.max(wheelPickerState.min, Math.min(wheelPickerState.max, wheelPickerState.value + dir));
+				scrollWheelToValue(targetVal, true);
+				setTimeout(() => { wheelLock = false; }, 65);
+			}, { passive: false });
+
+			// Desktop mouse click-and-drag spinning
+			let dragActive = false;
+			let dragStartY = 0;
+			let dragStartScroll = 0;
+			let dragMoved = false;
+
+			scroller.addEventListener("pointerdown", (e) => {
+				if (e.pointerType !== "mouse") return;
+				dragActive = true;
+				dragMoved = false;
+				dragStartY = e.clientY;
+				dragStartScroll = scroller.scrollTop;
+				scroller.style.scrollSnapType = "none";
+				try { scroller.setPointerCapture(e.pointerId); } catch (err) { }
+			});
+
+			scroller.addEventListener("pointermove", (e) => {
+				if (!dragActive || e.pointerType !== "mouse") return;
+				const dy = e.clientY - dragStartY;
+				if (Math.abs(dy) > 4) dragMoved = true;
+				scroller.scrollTop = dragStartScroll - dy;
+			});
+
+			const endMouseDrag = (e) => {
+				if (!dragActive) return;
+				dragActive = false;
+				try { scroller.releasePointerCapture(e.pointerId); } catch (err) { }
+				scroller.style.scrollSnapType = "y mandatory";
+				scrollWheelToValue(wheelPickerState.value, true);
+			};
+			scroller.addEventListener("pointerup", endMouseDrag);
+			scroller.addEventListener("pointercancel", endMouseDrag);
+
+			// Click any visible number to scroll it cleanly to center
+			scroller.addEventListener("click", (e) => {
+				if (dragMoved) { dragMoved = false; return; }
+				const itemEl = e.target.closest(".wheel-item");
+				if (!itemEl) return;
+				const val = Number(itemEl.dataset.val);
+				if (isFinite(val)) scrollWheelToValue(val, true);
+			});
+
+			// Desktop keyboard navigation
+			scroller.addEventListener("keydown", (e) => {
+				if (e.key === "ArrowUp") {
+					e.preventDefault();
+					scrollWheelToValue(Math.max(wheelPickerState.min, wheelPickerState.value - 1), true);
+				} else if (e.key === "ArrowDown") {
+					e.preventDefault();
+					scrollWheelToValue(Math.min(wheelPickerState.max, wheelPickerState.value + 1), true);
+				} else if (e.key === "Enter") {
+					e.preventDefault();
+					confirmNumberWheelPicker();
+				} else if (e.key === "Escape") {
+					e.preventDefault();
+					closeNumberWheelPicker();
+				}
+			});
+		}
+
+		function scrollWheelToValue(val, smooth = false) {
+			const scroller = document.getElementById("wheelScroller");
+			if (!scroller) return;
+			const clamped = Math.max(wheelPickerState.min, Math.min(wheelPickerState.max, val));
+			const targetTop = (clamped - wheelPickerState.min) * WHEEL_ITEM_H;
+			scroller.scrollTo({ top: targetTop, behavior: smooth ? "smooth" : "auto" });
+			wheelPickerState.value = clamped;
+			wheelPickerState.lastSnapped = clamped;
+			if (scroller._updateDrumVisuals) requestAnimationFrame(scroller._updateDrumVisuals);
+		}
+
+		function openNumberWheelPicker(field) {
+			const labels = { mcq: "اختيار من متعدد", tf: "صواب وخطأ", essay: "أسئلة مقالية" };
+			const otherSum = (quizConfig.mcq + quizConfig.tf + quizConfig.essay) - (quizConfig[field] || 0);
+			const minVal = otherSum === 0 ? 1 : 0;
+			const maxVal = Math.max(minVal, MAX_QUIZ_QUESTIONS - otherSum);
+			const curVal = Math.max(minVal, Math.min(maxVal, quizConfig[field] || 0));
+
+			wheelPickerState.field = field;
+			wheelPickerState.min = minVal;
+			wheelPickerState.max = maxVal;
+			wheelPickerState.value = curVal;
+			wheelPickerState.lastSnapped = curVal;
+
+			const titleEl = document.getElementById("wheelModalTitle");
+			const subEl = document.getElementById("wheelModalSub");
+			if (titleEl) titleEl.textContent = labels[field] || "اختر العدد";
+			if (subEl) subEl.textContent = `الحد الأقصى المتاح: ${maxVal} سؤالاً`;
+
+			const scroller = document.getElementById("wheelScroller");
+			if (!scroller) return;
+			bindWheelScrollerEvents(scroller);
+
+			let html = `<div class="wheel-spacer" aria-hidden="true"></div>`;
+			for (let n = minVal; n <= maxVal; n++) {
+				html += `<div class="wheel-item${n === curVal ? " is-selected" : ""}" role="option" data-val="${n}" aria-selected="${n === curVal}">${n}</div>`;
+			}
+			html += `<div class="wheel-spacer" aria-hidden="true"></div>`;
+			scroller.innerHTML = html;
+
+			const modal = document.getElementById("numberWheelModal");
+			if (modal) modal.classList.add("is-open");
+
+			requestAnimationFrame(() => {
+				scrollWheelToValue(curVal, false);
+				if (isDesktop()) scroller.focus();
+			});
+		}
+
+		function closeNumberWheelPicker() {
+			const modal = document.getElementById("numberWheelModal");
+			if (modal) modal.classList.remove("is-open");
+		}
+
+		function confirmNumberWheelPicker() {
+			const field = wheelPickerState.field;
+			if (field && field in quizConfig) {
+				quizConfig.preset = "custom";
+				quizConfig[field] = Math.max(wheelPickerState.min, Math.min(wheelPickerState.max, wheelPickerState.value));
+				renderToolConfigPanel();
+			}
+			closeNumberWheelPicker();
 		}
 
 		function setSummaryStyle(style) {
@@ -9831,6 +10594,7 @@ ${sourceSection}
 
 		async function handleChatSubmit(e) {
 			if (e) e.preventDefault();
+			stopVoiceInputIfActive();
 			if (isStreaming) { stopStreamingIfActive(); return; }
 
 			const input = document.getElementById("chatInput");
@@ -10721,24 +11485,32 @@ ${sourceSection}
 			}
 
 			const letterMap = { A: "أ", B: "ب", C: "ج", D: "د" };
+			const baseOrder = ["A", "B", "C", "D"];
 
-			document.getElementById("mcqContainer").innerHTML = mcqs.map(item => `
+			document.getElementById("mcqContainer").innerHTML = mcqs.map(item => {
+				const opts = item.options || {};
+				const orderedKeys = [
+					...baseOrder.filter(k => opts[k] !== undefined),
+					...Object.keys(opts).filter(k => !baseOrder.includes(k)).sort()
+				];
+				return `
 				<div class="question-card" data-qid="${escapeHtml(item.id)}" data-qtype="mcq">
 					<div class="question-text">${escapeHtml(item.q)}</div>
 					<div class="options-grid">
-						${Object.entries(item.options || {}).map(([k, v]) => `
+						${orderedKeys.map(k => `
 							<div style="position:relative;">
 								<input type="radio" id="${escapeHtml(item.id)}_${k}" name="${escapeHtml(item.id)}" value="${k}" onchange="handleOptionSelect('${escapeHtml(item.id)}', 'mcq')" class="opt-radio">
 								<label for="${escapeHtml(item.id)}_${k}" class="opt-label">
 									<span class="opt-letter">${letterMap[k] || k}</span>
-									<span>${escapeHtml(v)}</span>
+									<span>${escapeHtml(opts[k])}</span>
 								</label>
 							</div>
 						`).join("")}
 					</div>
 					<div class="collapse-wrap feedback-wrap"><div class="collapse-inner"><div class="feedback-box"></div></div></div>
 				</div>
-			`).join("");
+			`;
+			}).join("");
 
 			document.getElementById("tfContainer").innerHTML = tfs.map(item => `
 				<div class="question-card" data-qid="${escapeHtml(item.id)}" data-qtype="tf">
@@ -10761,14 +11533,22 @@ ${sourceSection}
 						<span class="question-text">${escapeHtml(item.q)}</span>
 						${item.marks ? `<span class="marks-pill" style="flex-shrink:0;">${escapeHtml(item.marks)}</span>` : ""}
 					</div>
-					<textarea id="${escapeHtml(item.id)}" class="essay-textarea" placeholder="اكتب إجابتك هنا..." oninput="updateQuizProgress()"></textarea>
-					<div class="essay-action-btn no-print" style="display:${feedbackMode === "instant" ? "block" : "none"};">
-						<button type="button" class="btn btn-ghost" style="height:28px;padding:0 8px;font-size:12px;color:var(--accent);" onclick="toggleSingleEssayModel('${escapeHtml(item.id)}')">إظهار / إخفاء نموذج الإجابة</button>
+					<textarea id="${escapeHtml(item.id)}" class="essay-textarea" placeholder="اكتب إجابتك هنا ليتم تقييمها بالذكاء الاصطناعي..." oninput="updateQuizProgress()"></textarea>
+					<div class="essay-action-bar no-print" style="display:${(feedbackMode === "instant" || examSubmitted) ? "flex" : "none"};">
+						<button type="button" id="aiEvalBtn_${escapeHtml(item.id)}" class="essay-ai-btn" onclick="gradeSingleEssayWithAI('${escapeHtml(item.id)}')">
+							<span>تقييم بالذكاء الاصطناعي</span>
+						</button>
+						<button type="button" class="btn btn-ghost essay-action-btn" style="display:${(feedbackMode === "instant" || examSubmitted) ? "inline-flex" : "none"};height:28px;padding:0 8px;font-size:12px;color:var(--text-secondary);" onclick="toggleSingleEssayModel('${escapeHtml(item.id)}')">إظهار / إخفاء نموذج الإجابة</button>
+					</div>
+					<div id="aiEval_${escapeHtml(item.id)}" class="collapse-wrap">
+						<div class="collapse-inner">
+							<div class="essay-ai-eval"></div>
+						</div>
 					</div>
 					<div id="modelAns_${escapeHtml(item.id)}" class="collapse-wrap">
 						<div class="collapse-inner">
 							<div class="model-ans-box">
-								<span class="model-ans-title">نموذج الإجابة الإرشادي:</span>
+								<span class="model-ans-title">نموذج الإجابة :</span>
 								<ul class="model-ans-list">
 									${(Array.isArray(item.model) ? item.model : [item.model]).map(m => `<li>${escapeHtml(m)}</li>`).join("")}
 								</ul>
@@ -10821,8 +11601,12 @@ ${sourceSection}
 		function setFeedbackMode(mode) {
 			feedbackMode = mode;
 			updateFeedbackModeUI();
+			const showEssayActions = (feedbackMode === "instant" || examSubmitted);
+			document.querySelectorAll(".essay-action-bar").forEach(el => {
+				el.style.display = showEssayActions ? "flex" : "none";
+			});
 			document.querySelectorAll(".essay-action-btn").forEach(el => {
-				el.style.display = feedbackMode === "instant" ? "block" : "none";
+				el.style.display = showEssayActions ? "inline-flex" : "none";
 			});
 			showToast(feedbackMode === "instant" ? "تم تفعيل التصحيح المباشر" : "تم تفعيل التصحيح في النهاية", feedbackMode === "instant" ? "accent" : "sage");
 		}
@@ -10872,7 +11656,175 @@ ${sourceSection}
 			renderCardFeedback(card, ok, ok ? `إجابة صحيحة (${ansLabel}) — ${q.exp}` : `الإجابة الصحيحة: (${ansLabel}) — ${q.exp}`);
 		}
 
-		function submitExam(e) {
+		function parseEssayMaxScore(marksStr) {
+			const m = String(marksStr || "").match(/(\d+(?:\.\d+)?)/);
+			const n = m ? parseFloat(m[1]) : 5;
+			return (isFinite(n) && n >= 1 && n <= 100) ? n : 5;
+		}
+
+		function renderEssayAiEval(id, state, data = null) {
+			const wrap = document.getElementById(`aiEval_${id}`);
+			const card = document.querySelector(`[data-qid="${id}"]`);
+			if (!wrap) return;
+			const box = wrap.querySelector(".essay-ai-eval");
+			if (!box) return;
+
+			if (state === "loading") {
+				box.className = "essay-ai-eval";
+				box.innerHTML = `<div class="essay-ai-head"><span class="essay-ai-title">${DEV_ICONS.spinner}<span>جاري التقييم بالذكاء الاصطناعي…</span></span></div>`;
+				wrap.classList.add("is-open");
+				return;
+			}
+
+			if (state === "error") {
+				box.className = "essay-ai-eval is-mid";
+				box.innerHTML = `<div class="essay-ai-head"><span class="essay-ai-title">تقييم الذكاء الاصطناعي</span></div><p class="essay-ai-line">${escapeHtml((data && data.message) || "تعذّر التقييم السحابي حالياً — يمكنك مراجعة نموذج الإجابة الذاتي أدناه.")}</p>`;
+				wrap.classList.add("is-open");
+				return;
+			}
+
+			const maxScore = Number(data.maxScore) || 5;
+			const score = Math.max(0, Math.min(maxScore, Number(data.score) || 0));
+			const pct = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
+			const tier = pct >= 75 ? "is-good" : pct >= 45 ? "is-mid" : "is-low";
+			const verdict = data.verdict || (pct >= 90 ? "ممتاز" : pct >= 75 ? "جيد جداً" : pct >= 60 ? "جيد" : pct >= 45 ? "مقبول" : "يحتاج تحسين");
+
+			if (card) {
+				card.classList.toggle("is-correct", pct >= 60);
+				card.classList.toggle("is-wrong", pct < 60);
+			}
+
+			const scoreStr = Number.isInteger(score) ? String(score) : score.toFixed(1);
+			const maxStr = Number.isInteger(maxScore) ? String(maxScore) : maxScore.toFixed(1);
+
+			box.className = `essay-ai-eval ${tier}`;
+			box.innerHTML = `
+				<div class="essay-ai-head">
+					<span class="essay-ai-title">تقييم الذكاء الاصطناعي · ${escapeHtml(verdict)}</span>
+					<span class="essay-ai-score-pill">${escapeHtml(scoreStr)} / ${escapeHtml(maxStr)} (${pct}%)</span>
+				</div>
+				${data.strengths ? `<p class="essay-ai-line"><strong>نقاط القوة:</strong> ${escapeHtml(data.strengths)}</p>` : ""}
+				${data.feedback ? `<p class="essay-ai-line"><strong>الملاحظات:</strong> ${escapeHtml(data.feedback)}</p>` : ""}
+			`;
+			wrap.classList.add("is-open");
+		}
+
+		async function evaluateEssaysWithAI(essayItems) {
+			const results = new Map();
+			const toGrade = [];
+
+			for (const item of essayItems) {
+				const maxScore = parseEssayMaxScore(item.marks);
+				const ta = document.getElementById(item.id);
+				const ans = ta ? ta.value.trim() : "";
+				if (!ans) {
+					results.set(item.id, {
+						id: item.id,
+						score: 0,
+						maxScore,
+						verdict: "لم يُجب",
+						strengths: "",
+						feedback: "لم تتم كتابة إجابة لهذا السؤال."
+					});
+				} else {
+					toGrade.push({
+						id: item.id,
+						question: item.q,
+						maxScore,
+						modelAnswer: Array.isArray(item.model) ? item.model : [String(item.model || "")],
+						studentAnswer: ans.slice(0, 2500)
+					});
+				}
+			}
+
+			if (toGrade.length === 0) return { ok: true, results };
+
+			const systemInstruction = `أنت مصحّح أكاديمي دقيق وعادل ومتعاون. مهمتك تقييم إجابات الطلاب على الأسئلة المقالية مقارنة بالسؤال ونموذج الإجابة .
+قيّم الفهم والمعنى الصحيح حتى لو اختلف أسلوب الصياغة عن النموذج الحرفي، وامنح درجة جزئية عادلة للإجابات الجزئية.
+أعد JSON صالحاً فقط (بدون أي نص خارج JSON) بالصيغة التالية:
+{
+  "evaluations": [
+    {
+      "id": "essay_1",
+      "score": 4,
+      "maxScore": 5,
+      "verdict": "جيد جداً",
+      "strengths": "جملة موجزة توضح ما أصاب فيه الطالب",
+      "feedback": "جملة موجزة وواضحة توضح النقاط الناقصة أو كيفية تحسين الإجابة"
+    }
+  ]
+}`;
+
+			const contents = [{
+				role: "user",
+				parts: [{ text: `قيّم الإجابات المقالية التالية بدقة وعدالة:\n${JSON.stringify(toGrade)}` }]
+			}];
+
+			const res = await callSamtAI({
+				contents,
+				systemInstruction,
+				responseMimeType: "application/json",
+				temperature: 0.2,
+				timeoutMs: 26000
+			});
+
+			if (!res || !res.ok || !res.text) {
+				return { ok: false, results, error: (res && res.error) || "network" };
+			}
+
+			try {
+				const parsed = extractJsonFromString(res.text);
+				const list = Array.isArray(parsed && parsed.evaluations) ? parsed.evaluations : (Array.isArray(parsed) ? parsed : []);
+				for (const ev of list) {
+					if (!ev || !ev.id) continue;
+					const src = toGrade.find(x => x.id === ev.id);
+					const maxScore = src ? src.maxScore : (Number(ev.maxScore) || 5);
+					const rawScore = Number(ev.score);
+					results.set(ev.id, {
+						id: ev.id,
+						score: isFinite(rawScore) ? Math.max(0, Math.min(maxScore, Math.round(rawScore * 2) / 2)) : 0,
+						maxScore,
+						verdict: String(ev.verdict || "").trim(),
+						strengths: String(ev.strengths || "").trim(),
+						feedback: String(ev.feedback || "").trim()
+					});
+				}
+				return { ok: true, results };
+			} catch (e) {
+				return { ok: false, results, error: "parse" };
+			}
+		}
+
+		async function gradeSingleEssayWithAI(id) {
+			const exam = getCurrentQuizData();
+			const item = (exam.essay || []).find(x => x.id === id);
+			if (!item) return;
+			const ta = document.getElementById(id);
+			if (!ta || !ta.value.trim()) {
+				showToast("اكتب إجابتك أولاً ليتم تقييمها بالذكاء الاصطناعي", "accent");
+				if (ta) ta.focus();
+				return;
+			}
+			const btn = document.getElementById(`aiEvalBtn_${id}`);
+			if (btn) btn.disabled = true;
+			renderEssayAiEval(id, "loading");
+
+			try {
+				const out = await evaluateEssaysWithAI([item]);
+				const ev = out.results.get(id);
+				if (out.ok && ev) {
+					renderEssayAiEval(id, "done", ev);
+				} else {
+					renderEssayAiEval(id, "error");
+				}
+			} catch (err) {
+				renderEssayAiEval(id, "error");
+			} finally {
+				if (btn) btn.disabled = false;
+			}
+		}
+
+		async function submitExam(e) {
 			e.preventDefault();
 			const name = document.getElementById("studentName").value.trim() || "مستخدم Samt Ai";
 			const id = document.getElementById("studentId").value.trim();
@@ -10892,42 +11844,109 @@ ${sourceSection}
 			};
 
 			const totalObj = (exam.mcq || []).length + (exam.tf || []).length;
-			const totalEssay = (exam.essay || []).length;
+			const essays = exam.essay || [];
+			const totalEssay = essays.length;
 			gradeList(exam.mcq, false);
 			gradeList(exam.tf, true);
 
 			examSubmitted = true;
 			clearInterval(timerInterval);
+			document.querySelectorAll(".essay-action-bar").forEach(el => { el.style.display = "flex"; });
+			document.querySelectorAll(".essay-action-btn").forEach(el => { el.style.display = "inline-flex"; });
 			document.querySelectorAll('[id^="modelAns_"]').forEach(el => el.classList.add("is-open"));
 
-			const pct = totalObj > 0 ? Math.round((score / totalObj) * 100) : 100;
-			const grade = totalObj === 0 ? "مراجعة ذاتية" : (pct >= 90 ? "ممتاز" : pct >= 80 ? "جيد جداً" : pct >= 70 ? "جيد" : pct >= 60 ? "مقبول" : "يحتاج مراجعة");
+			const updateScoreRing = (pctVal, gradeLabel, objText, essayText) => {
+				document.getElementById("studentGreeting").textContent = `${name}${id ? " (" + id + ")" : ""} · ${exam.name || "الاختبار"}`;
+				document.getElementById("objScore").textContent = objText;
+				document.getElementById("essayCountStat").textContent = essayText;
+				document.getElementById("totalQuestionsStat").textContent = String(totalObj + totalEssay);
+				document.getElementById("scorePercentText").textContent = pctVal !== null ? `${pctVal}%` : "…";
+				document.getElementById("gradeBadge").textContent = gradeLabel;
+				document.getElementById("mistakesFilterBtn").style.display = (totalObj + totalEssay) > 0 ? "" : "none";
 
-			document.getElementById("studentGreeting").textContent = `${name}${id ? " (" + id + ")" : ""} · ${exam.name || "الاختبار"}`;
-			document.getElementById("objScore").textContent = totalObj > 0 ? `${score} / ${totalObj}` : "—";
-			document.getElementById("essayCountStat").textContent = totalEssay > 0 ? `${totalEssay} مقالي` : "لا يوجد";
-			document.getElementById("totalQuestionsStat").textContent = String(totalObj + totalEssay);
-			document.getElementById("scorePercentText").textContent = totalObj > 0 ? `${pct}%` : "تم";
-			document.getElementById("gradeBadge").textContent = grade;
-			document.getElementById("mistakesFilterBtn").style.display = totalObj > 0 ? "" : "none";
+				const circumference = 2 * Math.PI * 32;
+				const ring = document.getElementById("scoreRingFg");
+				ring.style.strokeDasharray = circumference;
+				const ratio = pctVal !== null ? (pctVal / 100) : 0;
+				requestAnimationFrame(() => {
+					ring.style.strokeDashoffset = circumference * (1 - ratio);
+				});
+			};
+
+			const pctToGrade = (p) => (p >= 90 ? "ممتاز" : p >= 80 ? "جيد جداً" : p >= 70 ? "جيد" : p >= 60 ? "مقبول" : "يحتاج مراجعة");
 
 			const resultsEl = document.getElementById("resultsSection");
 			resultsEl.classList.add("is-visible");
-
-			const circumference = 2 * Math.PI * 32;
-			const ring = document.getElementById("scoreRingFg");
-			ring.style.strokeDasharray = circumference;
-			ring.style.strokeDashoffset = circumference;
-			requestAnimationFrame(() => {
-				ring.style.strokeDashoffset = circumference * (1 - pct / 100);
-			});
-
 			const btn = document.getElementById("submitBtn");
 			btn.disabled = true;
-			btn.innerHTML = `${DEV_ICONS.check}<span>تم التصحيح</span>`;
 
+			if (totalEssay === 0) {
+				const pct = totalObj > 0 ? Math.round((score / totalObj) * 100) : 100;
+				updateScoreRing(pct, pctToGrade(pct), `${score} / ${totalObj}`, "لا يوجد");
+				btn.innerHTML = `${DEV_ICONS.check}<span>تم التصحيح</span>`;
+				resultsEl.scrollIntoView({ behavior: "smooth", block: "center" });
+				showToast(`النتيجة: ${score} / ${totalObj} (${pct}%)`, "sage");
+				return;
+			}
+
+			const initialPct = totalObj > 0 ? Math.round((score / totalObj) * 100) : null;
+			updateScoreRing(
+				initialPct,
+				"جاري التقييم بالذكاء الاصطناعي…",
+				totalObj > 0 ? `${score} / ${totalObj}` : "—",
+				"جاري التقييم…"
+			);
+			btn.innerHTML = `${DEV_ICONS.spinner}<span>جاري تقييم المقالي بالذكاء الاصطناعي…</span>`;
+			essays.forEach(item => renderEssayAiEval(item.id, "loading"));
 			resultsEl.scrollIntoView({ behavior: "smooth", block: "center" });
-			showToast(totalObj > 0 ? `النتيجة الموضوعية: ${score} / ${totalObj} (${pct}%)` : "تم إظهار جميع نماذج الإجابة المقالية", "sage");
+
+			let essayEarned = 0;
+			let essayMaxTotal = 0;
+			let aiGradedOk = false;
+
+			try {
+				const out = await evaluateEssaysWithAI(essays);
+				aiGradedOk = out.ok;
+				for (const item of essays) {
+					const maxS = parseEssayMaxScore(item.marks);
+					essayMaxTotal += maxS;
+					const ev = out.results.get(item.id);
+					if (ev) {
+						essayEarned += Number(ev.score) || 0;
+						renderEssayAiEval(item.id, "done", ev);
+					} else {
+						renderEssayAiEval(item.id, "error");
+					}
+				}
+			} catch (err) {
+				essays.forEach(item => renderEssayAiEval(item.id, "error"));
+			}
+
+			if (aiGradedOk && essayMaxTotal > 0) {
+				const totalEarned = score + essayEarned;
+				const totalMax = totalObj + essayMaxTotal;
+				const finalPct = Math.round((totalEarned / totalMax) * 100);
+				const eStr = Number.isInteger(essayEarned) ? String(essayEarned) : essayEarned.toFixed(1);
+				const mStr = Number.isInteger(essayMaxTotal) ? String(essayMaxTotal) : essayMaxTotal.toFixed(1);
+				updateScoreRing(
+					finalPct,
+					pctToGrade(finalPct),
+					totalObj > 0 ? `${score} / ${totalObj}` : "—",
+					`${eStr} / ${mStr}`
+				);
+				showToast(`تم التقييم بالذكاء الاصطناعي · النتيجة النهائية: ${finalPct}%`, "sage");
+			} else {
+				const fallbackPct = totalObj > 0 ? Math.round((score / totalObj) * 100) : 100;
+				updateScoreRing(
+					fallbackPct,
+					totalObj > 0 ? pctToGrade(fallbackPct) : "مراجعة ذاتية",
+					totalObj > 0 ? `${score} / ${totalObj}` : "—",
+					`${totalEssay} مقالي`
+				);
+				showToast("تعذّر التقييم السحابي للمقالي — تم عرض نماذج الإجابة الإرشادية", "accent");
+			}
+
+			btn.innerHTML = `${DEV_ICONS.check}<span>تم التصحيح</span>`;
 		}
 
 		function toggleMistakesOnly() {
@@ -10939,8 +11958,7 @@ ${sourceSection}
 			btn.classList.toggle("btn-secondary", !showMistakesOnly);
 
 			document.querySelectorAll(".question-card").forEach(card => {
-				if (card.dataset.qtype === "essay") card.classList.toggle("is-hidden-by-review", showMistakesOnly);
-				else card.classList.toggle("is-hidden-by-review", showMistakesOnly && card.classList.contains("is-correct"));
+				card.classList.toggle("is-hidden-by-review", showMistakesOnly && card.classList.contains("is-correct"));
 			});
 		}
 
@@ -11218,51 +12236,249 @@ ${sourceSection}
 
 		let voiceRecognition = null;
 		let isVoiceRecording = false;
+		let voiceUserStopped = false;
+		let voiceSavedPlaceholder = "";
+		let voiceMediaRecorder = null;
+		let voiceMediaStream = null;
+		let voiceAudioChunks = [];
 
-		function toggleVoiceInput() {
+		const MIC_ICON_IDLE = `<svg class="dev-icon" style="width:18px;height:18px;" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" x2="12" y1="19" y2="22" /></svg>`;
+		const MIC_ICON_STOP = `<svg class="dev-icon" style="width:15px;height:15px;" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none" /></svg>`;
+
+		function setVoiceMicUI(state) {
 			const btn = document.getElementById("voiceMicBtn");
 			const input = document.getElementById("chatInput");
-			const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-			if (!SR) {
+			if (!btn) return;
+			btn.classList.remove("is-recording", "is-transcribing");
+			if (state === "recording") {
+				btn.classList.add("is-recording");
+				btn.innerHTML = MIC_ICON_STOP;
+				btn.title = "إيقاف التسجيل الصوتي";
+				btn.setAttribute("aria-label", "إيقاف التسجيل الصوتي");
+				if (input) {
+					if (!voiceSavedPlaceholder) voiceSavedPlaceholder = input.placeholder;
+					input.placeholder = "جاري الاستماع... تكلّم الآن (اضغط للإيقاف)";
+				}
+			} else if (state === "transcribing") {
+				btn.classList.add("is-transcribing");
+				btn.innerHTML = DEV_ICONS.spinner;
+				btn.title = "جاري تحويل الصوت إلى نص…";
+				btn.setAttribute("aria-label", "جاري تحويل الصوت إلى نص");
+				if (input) input.placeholder = "جاري استخراج النص من الصوت…";
+			} else {
+				btn.innerHTML = MIC_ICON_IDLE;
+				btn.title = "إدخال صوتي";
+				btn.setAttribute("aria-label", "إدخال صوتي");
+				if (input && voiceSavedPlaceholder) {
+					input.placeholder = voiceSavedPlaceholder;
+					voiceSavedPlaceholder = "";
+				}
+			}
+		}
+
+		function stopVoiceInputIfActive() {
+			if (!isVoiceRecording) return;
+			voiceUserStopped = true;
+			isVoiceRecording = false;
+			if (voiceRecognition) {
+				try { voiceRecognition.stop(); } catch (e) { }
+			}
+			if (voiceMediaRecorder && voiceMediaRecorder.state !== "inactive") {
+				try { voiceMediaRecorder.stop(); } catch (e) { }
+			}
+			if (voiceMediaStream) {
+				try { voiceMediaStream.getTracks().forEach(t => t.stop()); } catch (e) { }
+				voiceMediaStream = null;
+			}
+			setVoiceMicUI("idle");
+		}
+
+		async function startMediaRecorderFallback(input, baseText) {
+			if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
 				showToast("الإدخال الصوتي غير مدعوم في هذا المتصفح", "neutral");
 				return;
 			}
-			if (isVoiceRecording && voiceRecognition) {
-				try { voiceRecognition.stop(); } catch (e) { }
-				return;
-			}
 			try {
-				voiceRecognition = new SR();
-				voiceRecognition.lang = "ar-SA";
-				voiceRecognition.interimResults = true;
-				voiceRecognition.continuous = false;
-				const baseText = input.value ? input.value.trim() + " " : "";
+				voiceMediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+				voiceAudioChunks = [];
+				const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+					? "audio/webm;codecs=opus"
+					: (MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "");
+				voiceMediaRecorder = mimeType ? new MediaRecorder(voiceMediaStream, { mimeType }) : new MediaRecorder(voiceMediaStream);
 
-				voiceRecognition.onstart = () => {
-					isVoiceRecording = true;
-					if (btn) btn.classList.add("is-recording");
+				voiceMediaRecorder.ondataavailable = (ev) => {
+					if (ev.data && ev.data.size > 0) voiceAudioChunks.push(ev.data);
 				};
-				voiceRecognition.onresult = (e) => {
-					let transcript = "";
-					for (let i = 0; i < e.results.length; i++) {
-						transcript += e.results[i][0].transcript;
+
+				voiceMediaRecorder.onstop = async () => {
+					const streamRef = voiceMediaStream;
+					voiceMediaStream = null;
+					if (streamRef) {
+						try { streamRef.getTracks().forEach(t => t.stop()); } catch (e) { }
 					}
-					input.value = (baseText + transcript).trimStart();
-					onComposerInput(input);
+					const blob = new Blob(voiceAudioChunks, { type: (voiceMediaRecorder && voiceMediaRecorder.mimeType) || "audio/webm" });
+					voiceAudioChunks = [];
+					voiceMediaRecorder = null;
+					if (blob.size < 400) {
+						setVoiceMicUI("idle");
+						return;
+					}
+					setVoiceMicUI("transcribing");
+					try {
+						const base64 = await new Promise((resolve, reject) => {
+							const fr = new FileReader();
+							fr.onload = () => resolve(String(fr.result || "").split(",")[1] || "");
+							fr.onerror = reject;
+							fr.readAsDataURL(blob);
+						});
+						const cleanMime = (blob.type || "audio/webm").split(";")[0];
+						const res = await callSamtAI({
+							contents: [{
+								role: "user",
+								parts: [
+									{ inlineData: { mimeType: cleanMime, data: base64 } },
+									{ text: "استخرج النص المنطوق من هذا التسجيل الصوتي بدقة وبنفس اللغة، وأعد النص فقط بدون أي مقدمات أو شرح." }
+								]
+							}],
+							temperature: 0.1,
+							timeoutMs: 20000
+						});
+						if (res && res.ok && res.text && input) {
+							input.value = (baseText + res.text.trim()).trimStart();
+							onComposerInput(input);
+							input.focus();
+						} else {
+							showToast("تعذّر استخراج النص من الصوت، حاول مجدداً", "danger");
+						}
+					} catch (err) {
+						showToast("تعذّر تحويل الصوت إلى نص", "danger");
+					} finally {
+						setVoiceMicUI("idle");
+					}
 				};
-				voiceRecognition.onerror = () => {
-					isVoiceRecording = false;
-					if (btn) btn.classList.remove("is-recording");
-				};
-				voiceRecognition.onend = () => {
-					isVoiceRecording = false;
-					if (btn) btn.classList.remove("is-recording");
-					if (input) input.focus();
-				};
-				voiceRecognition.start();
+
+				isVoiceRecording = true;
+				voiceUserStopped = false;
+				setVoiceMicUI("recording");
+				voiceMediaRecorder.start();
 			} catch (err) {
 				isVoiceRecording = false;
-				if (btn) btn.classList.remove("is-recording");
+				setVoiceMicUI("idle");
+				showToast("يرجى السماح بالوصول إلى الميكروفون أولاً", "danger");
+			}
+		}
+
+		function toggleVoiceInput() {
+			const input = document.getElementById("chatInput");
+			if (!input) return;
+
+			// If currently recording -> stop immediately!
+			if (isVoiceRecording) {
+				voiceUserStopped = true;
+				isVoiceRecording = false;
+				if (voiceRecognition) {
+					try { voiceRecognition.stop(); } catch (e) { }
+					setVoiceMicUI("idle");
+					input.focus();
+				} else if (voiceMediaRecorder && voiceMediaRecorder.state !== "inactive") {
+					try { voiceMediaRecorder.stop(); } catch (e) { }
+				} else {
+					setVoiceMicUI("idle");
+				}
+				return;
+			}
+
+			const baseText = input.value.trim() ? input.value.trim() + " " : "";
+			const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+			// Fallback to MediaRecorder + AI transcription if Web Speech API is unavailable
+			if (!SR) {
+				startMediaRecorderFallback(input, baseText);
+				return;
+			}
+
+			try {
+				voiceUserStopped = false;
+				let committedText = "";
+
+				const startSR = () => {
+					voiceRecognition = new SR();
+					voiceRecognition.lang = "ar-SA";
+					voiceRecognition.interimResults = true;
+					voiceRecognition.continuous = true;
+
+					voiceRecognition.onstart = () => {
+						isVoiceRecording = true;
+						setVoiceMicUI("recording");
+					};
+
+					voiceRecognition.onresult = (e) => {
+						let finalPart = "";
+						let interimPart = "";
+						for (let i = 0; i < e.results.length; i++) {
+							const seg = e.results[i][0] ? e.results[i][0].transcript : "";
+							if (e.results[i].isFinal) finalPart += seg;
+							else interimPart += seg;
+						}
+						const spoken = (committedText + finalPart + interimPart).replace(/\s+/g, " ").trimStart();
+						input.value = (baseText + spoken).trimStart();
+						onComposerInput(input);
+					};
+
+					voiceRecognition.onerror = (ev) => {
+						const code = ev && ev.error ? ev.error : "";
+						if (code === "no-speech" && !voiceUserStopped) return;
+						if (code === "not-allowed" || code === "service-not-allowed") {
+							voiceUserStopped = true;
+							isVoiceRecording = false;
+							setVoiceMicUI("idle");
+							showToast("يرجى السماح بصلاحية الميكروفون من إعدادات المتصفح", "danger");
+							return;
+						}
+						if (code === "audio-capture") {
+							voiceUserStopped = true;
+							isVoiceRecording = false;
+							setVoiceMicUI("idle");
+							showToast("لم يتم العثور على ميكروفون متصل", "danger");
+							return;
+						}
+						if (code === "network") {
+							voiceUserStopped = true;
+							isVoiceRecording = false;
+							setVoiceMicUI("idle");
+							// Network error on Web Speech API -> fall back seamlessly to MediaRecorder + AI!
+							startMediaRecorderFallback(input, baseText);
+							return;
+						}
+						voiceUserStopped = true;
+						isVoiceRecording = false;
+						setVoiceMicUI("idle");
+					};
+
+					voiceRecognition.onend = () => {
+						if (!voiceUserStopped && isVoiceRecording) {
+							// Keep listening seamlessly on mobile browsers that auto-pause between sentences
+							committedText = input.value.startsWith(baseText)
+								? input.value.slice(baseText.length).trim() + " "
+								: "";
+							try {
+								startSR();
+								return;
+							} catch (e) { }
+						}
+						isVoiceRecording = false;
+						setVoiceMicUI("idle");
+						input.focus();
+					};
+
+					voiceRecognition.start();
+				};
+
+				startSR();
+			} catch (err) {
+				isVoiceRecording = false;
+				setVoiceMicUI("idle");
+				startMediaRecorderFallback(input, baseText);
 			}
 		}
 
