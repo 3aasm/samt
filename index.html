@@ -474,6 +474,42 @@
             border-radius: 999px;
         }
 
+        .peek-owl-toggle-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: var(--text-muted);
+            background: transparent;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+        }
+
+        .peek-owl-toggle-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .peek-owl-toggle-btn.is-on {
+            color: var(--accent);
+            background: var(--accent-soft);
+            border-color: var(--accent-border);
+        }
+
+        .peek-owl-toggle-btn svg {
+            width: 13px;
+            height: 13px;
+            stroke: currentColor;
+            stroke-width: 1.9;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+        }
+
         .sidebar-controls {
             padding: 12px 12px 8px;
             display: flex;
@@ -5464,6 +5500,14 @@
                         <span id="sidebarBrandOwl"></span>
                         <span class="brand-wordmark">Samt Ai</span>
                         <span class="brand-badge">Studio</span>
+                        <button type="button" id="peekOwlToggleBtn" class="peek-owl-toggle-btn is-on"
+                            onclick="togglePeekOwlPreference()" aria-pressed="true"
+                            title="إيقاف ظهور البومة الجانبية" aria-label="إيقاف ظهور البومة الجانبية">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+                                <circle cx="12" cy="12" r="3" />
+                            </svg>
+                        </button>
                     </div>
                     <button type="button" class="icon-btn trigger-panel" onclick="toggleSidebar()"
                         title="طي القائمة الجانبية" aria-label="طي القائمة الجانبية">
@@ -6559,7 +6603,8 @@
             theme: "dark",
             sidebarCollapsed: false,
             aiModel: DEFAULT_AI_MODEL,
-            snowEnabled: true
+            snowEnabled: true,
+            peekOwlEnabled: true
         };
 
         // Composer tool state
@@ -6618,6 +6663,35 @@
             applyTheme(prefs.theme, false);
             applySidebarDesktopState();
             syncSnowPrefUI();
+            syncPeekOwlToggleUI();
+        }
+
+        function syncPeekOwlToggleUI() {
+            const btn = document.getElementById("peekOwlToggleBtn");
+            if (!btn) return;
+            const enabled = prefs.peekOwlEnabled !== false;
+            btn.classList.toggle("is-on", enabled);
+            btn.setAttribute("aria-pressed", enabled ? "true" : "false");
+            const label = enabled ? "إيقاف ظهور البومة الجانبية" : "تفعيل ظهور البومة الجانبية";
+            btn.title = label;
+            btn.setAttribute("aria-label", label);
+            btn.innerHTML = enabled
+                ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>`
+                : `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>`;
+        }
+
+        function togglePeekOwlPreference() {
+            prefs.peekOwlEnabled = prefs.peekOwlEnabled === false;
+            savePrefs();
+            syncPeekOwlToggleUI();
+            if (prefs.peekOwlEnabled) {
+                schedulePeekingOwl(20000, 40000);
+                showToast("تم تفعيل ظهور البومة الجانبية", "neutral");
+            } else {
+                clearPeekingOwlTimers();
+                retractPeekingOwl(true);
+                showToast("تم إيقاف ظهور البومة الجانبية", "neutral");
+            }
         }
 
         function syncSnowPrefUI() {
@@ -7704,6 +7778,7 @@ ${sourceSection}
         let peekRetreatDoneTimer = null;
 
         function canOwlPeekNow() {
+            if (prefs.peekOwlEnabled === false) return false;
             if (document.hidden) return false;
             if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
             const sidebar = document.getElementById("sidebar");
