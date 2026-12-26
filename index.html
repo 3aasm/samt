@@ -911,20 +911,219 @@
         }
 
         .topbar-brand-mobile {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
+            display: none !important;
+        }
+
+        /* Centered Active Chat Title in Topbar (Mobile Only, Shown Once Chat Starts) */
+        .topbar-chat-title {
+            position: absolute;
+            left: 50%;
+            top: calc(var(--sat) + (var(--header-h) / 2));
+            transform: translate(-50%, -50%);
+            max-width: calc(100% - 116px);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
             white-space: nowrap;
             overflow: hidden;
-            max-width: 180px;
-            transition: opacity 0.22s ease, max-width 0.28s var(--ease-out);
+            text-overflow: ellipsis;
+            text-align: center;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s var(--ease-out);
+        }
+
+        .topbar-chat-title.is-visible {
+            opacity: 1;
         }
 
         @media (min-width: 1024px) {
-            .topbar-brand-mobile.hide-when-expanded {
+            .topbar-chat-title {
+                display: none !important;
+            }
+
+            #topbarSidebarWrap.hide-when-expanded,
+            #topbarSidebarBtn.hide-when-expanded {
+                display: none;
+            }
+        }
+
+        /* Peeking Owl beside Sidebar Button */
+        .sidebar-btn-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .sidebar-btn-wrap > #topbarSidebarBtn {
+            position: relative;
+            z-index: 2;
+        }
+
+        .peeking-owl-stage {
+            position: absolute;
+            top: 50%;
+            right: calc(100% - 4px);
+            transform: translateY(-50%);
+            width: 30px;
+            height: 32px;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .peeking-owl {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transform-origin: 85% 65%;
+            transform: translate3d(28px, 2px, 0) rotate(16deg) scale(0.82);
+            opacity: 0;
+            will-change: transform, opacity;
+            transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+            filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.22));
+        }
+
+        .peeking-owl.is-peeking {
+            transform: translate3d(3px, 0, 0) rotate(-13deg) scale(1);
+            opacity: 1;
+        }
+
+        .peeking-owl.is-watching {
+            animation: peekingOwlWatch 2.6s ease-in-out both;
+        }
+
+        .peeking-owl.is-retreating {
+            transition: none;
+            animation: peekingOwlRetreat 0.78s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        .peeking-owl.is-retreating-fast {
+            transition: none;
+            animation: peekingOwlRetreatFast 0.42s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        .peeking-owl .owl-eyes {
+            animation: none;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        .peeking-owl.is-watching .owl-eyes {
+            animation: peekingOwlEyes 2.6s ease-in-out both;
+        }
+
+        .peeking-owl.is-retreating .owl-eyes {
+            animation: peekingOwlEyesRetreat 0.78s ease-in-out forwards;
+        }
+
+        .peeking-owl.is-retreating-fast .owl-eyes {
+            animation: peekingOwlEyesRetreat 0.42s ease-in-out forwards;
+        }
+
+        @keyframes peekingOwlWatch {
+            0% {
+                transform: translate3d(3px, 0, 0) rotate(-13deg) scale(1);
+            }
+            28% {
+                transform: translate3d(1px, 0.5px, 0) rotate(-17deg) scale(1.02);
+            }
+            58% {
+                transform: translate3d(2px, -0.5px, 0) rotate(-10deg) scale(1.01);
+            }
+            82% {
+                transform: translate3d(1.5px, 0.5px, 0) rotate(-15deg) scale(1);
+            }
+            100% {
+                transform: translate3d(3px, 0, 0) rotate(-13deg) scale(1);
+            }
+        }
+
+        @keyframes peekingOwlRetreat {
+            0% {
+                transform: translate3d(3px, 0, 0) rotate(-13deg) scale(1);
+                opacity: 1;
+            }
+            22% {
+                transform: translate3d(1.5px, -1px, 0) rotate(-6deg) scale(1.02);
+                opacity: 1;
+            }
+            55% {
+                transform: translate3d(12px, 1px, 0) rotate(6deg) scale(0.95);
+                opacity: 1;
+            }
+            84% {
+                transform: translate3d(23px, 2px, 0) rotate(14deg) scale(0.87);
+                opacity: 0.75;
+            }
+            100% {
+                transform: translate3d(28px, 2px, 0) rotate(16deg) scale(0.82);
                 opacity: 0;
-                pointer-events: none;
-                max-width: 0;
+            }
+        }
+
+        @keyframes peekingOwlRetreatFast {
+            0% {
+                transform: translate3d(3px, 0, 0) rotate(-13deg) scale(1);
+                opacity: 1;
+            }
+            20% {
+                transform: translate3d(0.5px, -1.5px, 0) rotate(-17deg) scale(1.03);
+                opacity: 1;
+            }
+            75% {
+                transform: translate3d(22px, 2px, 0) rotate(13deg) scale(0.88);
+                opacity: 0.85;
+            }
+            100% {
+                transform: translate3d(28px, 2px, 0) rotate(16deg) scale(0.82);
+                opacity: 0;
+            }
+        }
+
+        @keyframes peekingOwlEyes {
+            0%, 100% {
+                transform: translate(0, 0) scaleY(1);
+            }
+            18% {
+                transform: translate(-1.3px, 0.8px) scaleY(1);
+            }
+            36% {
+                transform: translate(-1.3px, 0.8px) scaleY(0.1);
+            }
+            44% {
+                transform: translate(-1.3px, 0.8px) scaleY(1);
+            }
+            64% {
+                transform: translate(0.9px, 0.5px) scaleY(1);
+            }
+            82% {
+                transform: translate(-0.8px, 1px) scaleY(1);
+            }
+        }
+
+        @keyframes peekingOwlEyesRetreat {
+            0% {
+                transform: translate(0, 0) scaleY(1);
+            }
+            22% {
+                transform: translate(1.2px, 0) scaleY(0.12);
+            }
+            42% {
+                transform: translate(1.4px, 0.3px) scaleY(1);
+            }
+            100% {
+                transform: translate(1.6px, 0.4px) scaleY(0.85);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .peeking-owl-stage {
+                display: none !important;
             }
         }
 
@@ -1769,6 +1968,33 @@
             border: 1px solid var(--border-default);
             font-size: 11.5px;
             color: var(--text-secondary);
+        }
+
+        .msg-user-images {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 2px;
+        }
+
+        .msg-user-img {
+            width: 116px;
+            height: 116px;
+            object-fit: cover;
+            border-radius: 14px;
+            border: 1px solid var(--border-default);
+            box-shadow: var(--shadow-sm);
+            display: block;
+        }
+
+        .file-chip-thumb {
+            width: 26px;
+            height: 26px;
+            border-radius: 999px;
+            object-fit: cover;
+            margin: auto 0;
+            border: 1px solid var(--accent-border);
+            flex-shrink: 0;
         }
 
         .msg-user-bubble {
@@ -4657,6 +4883,68 @@
             white-space: nowrap;
         }
 
+        .pref-switch {
+            position: relative;
+            width: 42px;
+            height: 24px;
+            border-radius: 999px;
+            background: var(--bg-hover);
+            border: 1px solid var(--border-default);
+            flex-shrink: 0;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .pref-switch::after {
+            content: "";
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 18px;
+            height: 18px;
+            border-radius: 999px;
+            background: var(--text-secondary);
+            transition: transform 0.22s var(--ease-out), background 0.2s ease;
+        }
+
+        .pref-switch[aria-checked="true"] {
+            background: var(--accent-soft);
+            border-color: var(--accent-border);
+        }
+
+        .pref-switch[aria-checked="true"]::after {
+            transform: translateX(-18px);
+            background: var(--accent);
+        }
+
+        .theme-seg-group {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px;
+            border-radius: 999px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            gap: 2px;
+            flex-shrink: 0;
+        }
+
+        .theme-seg-btn {
+            height: 26px;
+            padding: 0 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: background 0.16s ease, color 0.16s ease;
+        }
+
+        .theme-seg-btn.is-active {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
         .profile-reset-box {
             padding: 14px;
             border-radius: 13px;
@@ -5144,9 +5432,9 @@
     <!-- Print-Only PDF Export Sheet (Crisp Vector Arabic RTL A4) -->
     <div id="pdfExportSheet" class="pdf-export-sheet" aria-hidden="true"></div>
 
-    <!-- Hidden File Input (PDF, Word, PowerPoint, Text, Markdown, JSON, CSV, HTML) -->
+    <!-- Hidden File Input (Images, PDF, Word, PowerPoint, Text, Markdown, JSON, CSV, HTML) -->
     <input type="file" id="fileUploadInput" style="display:none;" multiple
-        accept=".pdf,.docx,.doc,.pptx,.ppt,.txt,.md,.csv,.json,.html,.htm,.rtf,.xml,text/*"
+        accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.pdf,.docx,.doc,.pptx,.ppt,.txt,.md,.csv,.json,.html,.htm,.rtf,.xml,text/*"
         onchange="handleFileSelect(event)">
 
     <!-- Hidden Profile Photo Picker -->
@@ -5249,14 +5537,19 @@
             <!-- Minimal Header: Right = Sidebar + Brand | Left = Login/Account + Theme + New Chat -->
             <header class="topbar">
                 <div class="topbar-group">
-                    <button type="button" class="icon-btn trigger-panel" onclick="toggleSidebar()"
-                        title="القائمة الجانبية" aria-label="القائمة الجانبية">
-                        <svg class="dev-icon dev-icon-lg" viewBox="0 0 24 24">
-                            <rect width="18" height="18" x="3" y="3" rx="3" />
-                            <path class="anim-panel-bar" d="M15 3v18" />
-                            <path class="anim-panel-chevron" d="m10 9-2 3 2 3" />
-                        </svg>
-                    </button>
+                    <div id="topbarSidebarWrap" class="sidebar-btn-wrap hide-when-expanded">
+                        <button type="button" id="topbarSidebarBtn" class="icon-btn trigger-panel hide-when-expanded"
+                            onclick="toggleSidebar()" title="القائمة الجانبية" aria-label="القائمة الجانبية">
+                            <svg class="dev-icon dev-icon-lg" viewBox="0 0 24 24">
+                                <rect width="18" height="18" x="3" y="3" rx="3" />
+                                <path class="anim-panel-bar" d="M15 3v18" />
+                                <path class="anim-panel-chevron" d="m10 9-2 3 2 3" />
+                            </svg>
+                        </button>
+                        <div class="peeking-owl-stage" aria-hidden="true">
+                            <span id="peekingOwl" class="peeking-owl"></span>
+                        </div>
+                    </div>
 
                     <div id="topbarBrand" class="topbar-brand-mobile hide-when-expanded">
                         <span id="topbarBrandOwl"></span>
@@ -5264,10 +5557,9 @@
                     </div>
                 </div>
 
-                <div class="topbar-group">
-                    <button type="button" id="themeToggleBtn" class="icon-btn trigger-theme" onclick="toggleTheme()"
-                        title="تبديل المظهر (داكن / نهاري)" aria-label="تبديل المظهر"></button>
+                <span id="topbarChatTitle" class="topbar-chat-title" aria-live="polite"></span>
 
+                <div class="topbar-group">
                     <button type="button" class="icon-btn trigger-pen" onclick="createNewChat()"
                         title="محادثة جديدة (Alt+N)" aria-label="محادثة جديدة">
                         <svg class="dev-icon dev-icon-lg" viewBox="0 0 24 24">
@@ -5363,7 +5655,7 @@
                                 <polyline points="17 8 12 3 7 8" />
                                 <line x1="12" x2="12" y1="3" y2="15" />
                             </svg>
-                            <span>أفلِت الملف هنا (PDF · Word · PowerPoint · TXT)</span>
+                            <span>أفلِت الملف أو الصورة هنا (صور · PDF · Word · PowerPoint · TXT)</span>
                         </div>
 
                         <!-- Smooth Collapsible Quiz / Summary Customizer -->
@@ -5392,10 +5684,10 @@
                         <!-- Bottom Control Bar: Paperclip + Tools Popover + Account + Circular Send -->
                         <div class="composer-bar">
                             <div class="composer-left-tools">
-                                <!-- Attach File Ghost Icon (Static, No Animation) -->
+                                <!-- Attach File / Image Ghost Icon (Static, No Animation) -->
                                 <button type="button" class="composer-icon-ghost"
                                     onclick="document.getElementById('fileUploadInput').click()"
-                                    title="إرفاق ملف PDF أو Word أو PowerPoint أو نص" aria-label="إرفاق ملف">
+                                    title="إرفاق صورة أو ملف (PDF · Word · PowerPoint · TXT)" aria-label="إرفاق ملف أو صورة">
                                     <svg class="dev-icon dev-icon-lg" viewBox="0 0 24 24">
                                         <path
                                             d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
@@ -5847,6 +6139,26 @@
                     </button>
                     <div id="profileResetStatus" class="profile-reset-status"></div>
                 </div>
+
+                <!-- 5. Appearance Settings (Dark/Light Mode + Snowfall Toggle) -->
+                <div class="profile-field">
+                    <span class="profile-field-label">إعدادات المظهر</span>
+                    <div class="profile-field-box">
+                        <span class="profile-field-value" style="font-size:13.5px;">المظهر</span>
+                        <div class="theme-seg-group" role="group" aria-label="اختيار المظهر">
+                            <button type="button" id="themeOptDark" class="theme-seg-btn is-active"
+                                onclick="applyTheme('dark', true)">داكن</button>
+                            <button type="button" id="themeOptLight" class="theme-seg-btn"
+                                onclick="applyTheme('light', true)">فاتح</button>
+                        </div>
+                    </div>
+                    <div class="profile-field-box">
+                        <span class="profile-field-value" style="font-size:13.5px;">تساقط الثلوج في الصفحة الرئيسية</span>
+                        <button type="button" id="snowPrefToggle" class="pref-switch" role="switch"
+                            aria-checked="true" onclick="toggleSnowPreference()"
+                            aria-label="تفعيل أو إيقاف تساقط الثلوج"></button>
+                    </div>
+                </div>
             </div>
 
             <!-- Bottom Quick Actions -->
@@ -6246,7 +6558,8 @@
         let prefs = {
             theme: "dark",
             sidebarCollapsed: false,
-            aiModel: DEFAULT_AI_MODEL
+            aiModel: DEFAULT_AI_MODEL,
+            snowEnabled: true
         };
 
         // Composer tool state
@@ -6304,6 +6617,22 @@
             if (dirty) savePrefs();
             applyTheme(prefs.theme, false);
             applySidebarDesktopState();
+            syncSnowPrefUI();
+        }
+
+        function syncSnowPrefUI() {
+            const btn = document.getElementById("snowPrefToggle");
+            if (btn) btn.setAttribute("aria-checked", prefs.snowEnabled !== false ? "true" : "false");
+        }
+
+        function toggleSnowPreference() {
+            prefs.snowEnabled = prefs.snowEnabled === false;
+            savePrefs();
+            syncSnowPrefUI();
+            const active = getActiveChat();
+            const isBlank = !active || !active.messages || active.messages.length === 0;
+            setSnowActive(Boolean(prefs.snowEnabled && isBlank));
+            showToast(prefs.snowEnabled ? "تم تفعيل تساقط الثلوج" : "تم إيقاف تساقط الثلوج", "neutral");
         }
 
         function savePrefs() {
@@ -7086,7 +7415,7 @@
             el.classList.toggle("is-live", !!isLive);
         }
 
-        async function generateQuizWithAI(sourceText, userInstruction, spec, titleHint, variant = 1, previousQuestions = []) {
+        async function generateQuizWithAI(sourceText, userInstruction, spec, titleHint, variant = 1, previousQuestions = [], images = []) {
             const avoidBlock = previousQuestions.length
                 ? `\nتجنّب تكرار هذه الأسئلة السابقة واصنع أسئلة جديدة كلياً بزاوية مختلفة:\n- ${previousQuestions.slice(0, 12).join("\n- ")}`
                 : "";
@@ -7120,8 +7449,16 @@ ${sourceSection}
   ]
 }`;
 
+            const quizParts = [];
+            if (Array.isArray(images) && images.length) {
+                for (const img of images) {
+                    if (img && img.base64) quizParts.push({ inlineData: { mimeType: img.mimeType || "image/jpeg", data: img.base64 } });
+                }
+            }
+            quizParts.push({ text: prompt });
+
             const res = await callSamtAI({
-                contents: [{ role: "user", parts: [{ text: prompt }] }],
+                contents: [{ role: "user", parts: quizParts }],
                 responseMimeType: "application/json",
                 temperature: variant > 1 ? 0.88 : 0.65
             });
@@ -7170,7 +7507,7 @@ ${sourceSection}
             }
         }
 
-        async function generateSummaryWithAI(sourceText, userInstruction, style, titleHint, variant = 1) {
+        async function generateSummaryWithAI(sourceText, userInstruction, style, titleHint, variant = 1, images = []) {
             const styleDesc = {
                 auto: "ملخص شامل ومنظّم بفصول واضحة ومصطلحات ونقاط مركّزة",
                 brief: "ملخص سريع ومختصر جداً يركز على أهم النقاط الجوهرية فقط",
@@ -7206,8 +7543,16 @@ ${sourceSection}
   ]
 }`;
 
+            const sumParts = [];
+            if (Array.isArray(images) && images.length) {
+                for (const img of images) {
+                    if (img && img.base64) sumParts.push({ inlineData: { mimeType: img.mimeType || "image/jpeg", data: img.base64 } });
+                }
+            }
+            sumParts.push({ text: prompt });
+
             const res = await callSamtAI({
-                contents: [{ role: "user", parts: [{ text: prompt }] }],
+                contents: [{ role: "user", parts: sumParts }],
                 responseMimeType: "application/json",
                 temperature: variant > 1 ? 0.8 : 0.55
             });
@@ -7235,7 +7580,7 @@ ${sourceSection}
             }
         }
 
-        async function generateChatReplyWithAIStream(chat, userText, fileText, fileNames, onLiveText) {
+        async function generateChatReplyWithAIStream(chat, userText, fileText, fileNames, onLiveText, images = []) {
             const history = [];
             const recent = (chat.messages || []).slice(-8, -1); // lean fast context window
             for (const m of recent) {
@@ -7249,7 +7594,16 @@ ${sourceSection}
             if (fileText) {
                 currentPrompt = `[ملف مرفق: ${fileNames}]\n"""\n${fileText.slice(0, 20000)}\n"""\n\nرسالة المستخدم:\n${userText}`;
             }
-            history.push({ role: "user", parts: [{ text: currentPrompt }] });
+            const userParts = [];
+            if (Array.isArray(images) && images.length) {
+                for (const img of images) {
+                    if (img && img.base64) {
+                        userParts.push({ inlineData: { mimeType: img.mimeType || "image/jpeg", data: img.base64 } });
+                    }
+                }
+            }
+            userParts.push({ text: currentPrompt });
+            history.push({ role: "user", parts: userParts });
 
             const systemInstruction = "أنت Samt Ai، مساعد ذكي عربي سريع وواضح ومباشر. أجب بإيجاز ومنهجية وتنسيق نظيف.";
 
@@ -7283,6 +7637,10 @@ ${sourceSection}
                 btn.innerHTML = prefs.theme === "dark" ? DEV_ICONS.sun : DEV_ICONS.moon;
                 btn.title = prefs.theme === "dark" ? "التبديل إلى الوضع النهاري" : "التبديل إلى الوضع الداكن";
             }
+            const optDark = document.getElementById("themeOptDark");
+            const optLight = document.getElementById("themeOptLight");
+            if (optDark) optDark.classList.toggle("is-active", prefs.theme === "dark");
+            if (optLight) optLight.classList.toggle("is-active", prefs.theme === "light");
             savePrefs();
             if (notify) showToast(prefs.theme === "dark" ? "تم تفعيل الوضع الداكن" : "تم تفعيل الوضع النهاري", "neutral");
         }
@@ -7293,29 +7651,39 @@ ${sourceSection}
         function applySidebarDesktopState() {
             const sidebar = document.getElementById("sidebar");
             const topbarBrand = document.getElementById("topbarBrand");
+            const topbarSideBtn = document.getElementById("topbarSidebarBtn");
+            const topbarSideWrap = document.getElementById("topbarSidebarWrap");
             if (!sidebar) return;
             if (isDesktop()) {
                 sidebar.classList.remove("is-open");
                 document.getElementById("sidebarBackdrop").classList.remove("is-open");
                 sidebar.classList.toggle("is-collapsed", !!prefs.sidebarCollapsed);
                 topbarBrand.classList.toggle("hide-when-expanded", !prefs.sidebarCollapsed);
+                if (topbarSideBtn) topbarSideBtn.classList.toggle("hide-when-expanded", !prefs.sidebarCollapsed);
+                if (topbarSideWrap) topbarSideWrap.classList.toggle("hide-when-expanded", !prefs.sidebarCollapsed);
+                if (!prefs.sidebarCollapsed) retractPeekingOwl(true);
             } else {
                 sidebar.classList.remove("is-collapsed");
                 topbarBrand.classList.remove("hide-when-expanded");
+                if (topbarSideBtn) topbarSideBtn.classList.remove("hide-when-expanded");
+                if (topbarSideWrap) topbarSideWrap.classList.remove("hide-when-expanded");
             }
         }
 
         function toggleSidebar() {
             const sidebar = document.getElementById("sidebar");
             const backdrop = document.getElementById("sidebarBackdrop");
+            retractPeekingOwl(true);
             if (isDesktop()) {
                 prefs.sidebarCollapsed = !prefs.sidebarCollapsed;
                 savePrefs();
                 applySidebarDesktopState();
+                if (prefs.sidebarCollapsed) schedulePeekingOwl(20000, 40000);
             } else {
                 const opening = !sidebar.classList.contains("is-open");
                 sidebar.classList.toggle("is-open", opening);
                 backdrop.classList.toggle("is-open", opening);
+                if (!opening) schedulePeekingOwl(20000, 40000);
             }
         }
 
@@ -7323,7 +7691,108 @@ ${sourceSection}
             if (!isDesktop()) {
                 document.getElementById("sidebar").classList.remove("is-open");
                 document.getElementById("sidebarBackdrop").classList.remove("is-open");
+                schedulePeekingOwl(20000, 40000);
             }
+        }
+
+        /* -------------------------------------------------------------------
+           4.5 PEEKING OWL BESIDE SIDEBAR BUTTON
+           ------------------------------------------------------------------- */
+        let peekNextTimer = null;
+        let peekWatchTimer = null;
+        let peekHideTimer = null;
+        let peekRetreatDoneTimer = null;
+
+        function canOwlPeekNow() {
+            if (document.hidden) return false;
+            if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+            const sidebar = document.getElementById("sidebar");
+            if (!sidebar) return false;
+            if (isDesktop()) {
+                if (!prefs.sidebarCollapsed) return false;
+            } else {
+                if (sidebar.classList.contains("is-open")) return false;
+            }
+            const splash = document.getElementById("introSplash");
+            if (splash && !splash.classList.contains("is-done")) return false;
+            return true;
+        }
+
+        function clearPeekingOwlTimers() {
+            if (peekNextTimer) { clearTimeout(peekNextTimer); peekNextTimer = null; }
+            if (peekWatchTimer) { clearTimeout(peekWatchTimer); peekWatchTimer = null; }
+            if (peekHideTimer) { clearTimeout(peekHideTimer); peekHideTimer = null; }
+            if (peekRetreatDoneTimer) { clearTimeout(peekRetreatDoneTimer); peekRetreatDoneTimer = null; }
+        }
+
+        function retractPeekingOwl(fast = false) {
+            if (peekWatchTimer) { clearTimeout(peekWatchTimer); peekWatchTimer = null; }
+            if (peekHideTimer) { clearTimeout(peekHideTimer); peekHideTimer = null; }
+            if (peekRetreatDoneTimer) { clearTimeout(peekRetreatDoneTimer); peekRetreatDoneTimer = null; }
+            const el = document.getElementById("peekingOwl");
+            if (!el) return;
+            const wasPeeking = el.classList.contains("is-peeking");
+            el.classList.remove("is-watching", "is-peeking", "is-retreating", "is-retreating-fast");
+            if (!wasPeeking) return;
+            void el.offsetWidth;
+            const cls = fast ? "is-retreating-fast" : "is-retreating";
+            el.classList.add(cls);
+            peekRetreatDoneTimer = setTimeout(() => {
+                el.classList.remove(cls);
+                peekRetreatDoneTimer = null;
+            }, fast ? 440 : 800);
+        }
+
+        function triggerPeekingOwl() {
+            const el = document.getElementById("peekingOwl");
+            if (!el || !canOwlPeekNow()) {
+                schedulePeekingOwl(20000, 40000);
+                return;
+            }
+            if (peekRetreatDoneTimer) { clearTimeout(peekRetreatDoneTimer); peekRetreatDoneTimer = null; }
+            el.classList.remove("is-watching", "is-retreating", "is-retreating-fast");
+            void el.offsetWidth;
+            el.classList.add("is-peeking");
+
+            peekWatchTimer = setTimeout(() => {
+                if (!el.classList.contains("is-peeking")) return;
+                el.classList.add("is-watching");
+            }, 560);
+
+            const stayDuration = 3100 + Math.floor(Math.random() * 800);
+            peekHideTimer = setTimeout(() => {
+                retractPeekingOwl(false);
+                schedulePeekingOwl(20000, 40000);
+            }, stayDuration);
+        }
+
+        function schedulePeekingOwl(minMs = 20000, maxMs = 40000) {
+            if (peekNextTimer) clearTimeout(peekNextTimer);
+            const delay = minMs + Math.floor(Math.random() * Math.max(1000, maxMs - minMs));
+            peekNextTimer = setTimeout(triggerPeekingOwl, delay);
+        }
+
+        function initPeekingOwl() {
+            const el = document.getElementById("peekingOwl");
+            if (!el) return;
+            el.innerHTML = renderOwlMark(24);
+            const btn = document.getElementById("topbarSidebarBtn");
+            if (btn) {
+                btn.addEventListener("pointerenter", () => {
+                    if (el.classList.contains("is-peeking")) {
+                        retractPeekingOwl(true);
+                        schedulePeekingOwl(20000, 40000);
+                    }
+                });
+            }
+            document.addEventListener("visibilitychange", () => {
+                if (document.hidden) {
+                    retractPeekingOwl(true);
+                } else {
+                    schedulePeekingOwl(20000, 40000);
+                }
+            });
+            schedulePeekingOwl(20000, 40000);
         }
 
         /* -------------------------------------------------------------------
@@ -7887,15 +8356,137 @@ ${sourceSection}
             if (files.length) await addAttachmentFiles(files);
         }
 
+        const IMAGE_QUOTA_KEY = "samt_ai_img_quota_v1";
+        const MAX_IMAGE_ATTACHMENTS = 5;
+        const IMAGE_QUOTA_WINDOW_MS = 60 * 60 * 1000; // 1 hour
+
+        function isImageFile(file) {
+            if (!file) return false;
+            if (file.type && file.type.startsWith("image/")) return true;
+            return /\.(png|jpe?g|webp|gif|bmp|heic|heif)$/i.test(file.name || "");
+        }
+
+        function getImageQuotaState() {
+            const now = Date.now();
+            let list = [];
+            try {
+                const raw = JSON.parse(localStorage.getItem(IMAGE_QUOTA_KEY) || "[]");
+                if (Array.isArray(raw)) {
+                    list = raw.filter(t => typeof t === "number" && (now - t) < IMAGE_QUOTA_WINDOW_MS);
+                }
+            } catch (e) {}
+            try { localStorage.setItem(IMAGE_QUOTA_KEY, JSON.stringify(list)); } catch (e) {}
+            const used = list.length;
+            const remaining = Math.max(0, MAX_IMAGE_ATTACHMENTS - used);
+            let waitMinutes = 0;
+            if (remaining === 0 && list.length > 0) {
+                const oldest = Math.min(...list);
+                waitMinutes = Math.max(1, Math.ceil((IMAGE_QUOTA_WINDOW_MS - (now - oldest)) / 60000));
+            }
+            return { used, remaining, waitMinutes, list };
+        }
+
+        function recordImageQuotaUsage(count = 1) {
+            if (count <= 0) return;
+            const state = getImageQuotaState();
+            const now = Date.now();
+            for (let i = 0; i < count; i++) state.list.push(now);
+            try { localStorage.setItem(IMAGE_QUOTA_KEY, JSON.stringify(state.list)); } catch (e) {}
+        }
+
+        function compressImageForAI(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error("تعذّر قراءة الصورة"));
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error("صيغة الصورة غير مدعومة"));
+                    img.onload = () => {
+                        const maxSide = 1024;
+                        let w = img.naturalWidth || img.width;
+                        let h = img.naturalHeight || img.height;
+                        if (w > maxSide || h > maxSide) {
+                            const ratio = Math.min(maxSide / w, maxSide / h);
+                            w = Math.max(1, Math.round(w * ratio));
+                            h = Math.max(1, Math.round(h * ratio));
+                        }
+                        const c = document.createElement("canvas");
+                        c.width = w;
+                        c.height = h;
+                        const ctx = c.getContext("2d");
+                        ctx.drawImage(img, 0, 0, w, h);
+
+                        let quality = 0.78;
+                        let dataUrl = c.toDataURL("image/jpeg", quality);
+                        // Keep compressed payload lean (<120KB) for fast upload & Worker compatibility
+                        if (dataUrl.length > 145000) {
+                            quality = 0.58;
+                            dataUrl = c.toDataURL("image/jpeg", quality);
+                        }
+                        const base64 = dataUrl.split(",")[1] || "";
+                        resolve({ mimeType: "image/jpeg", base64, previewUrl: dataUrl, width: w, height: h });
+                    };
+                    img.src = reader.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
         async function addAttachmentFiles(files) {
             for (const file of files) {
                 const ext = (file.name.split(".").pop() || "txt").toLowerCase();
+
+                if (isImageFile(file)) {
+                    const quota = getImageQuotaState();
+                    const pendingImgs = pendingAttachments.filter(a => a.isImage).length;
+                    const availableNow = quota.remaining - pendingImgs;
+                    if (availableNow <= 0) {
+                        const mins = quota.waitMinutes || 60;
+                        showToast(`وصلت للحد الأقصى لإرفاق الصور (5 صور). يرجى الانتظار ${mins} دقيقة.`, "danger");
+                        continue;
+                    }
+
+                    const item = {
+                        id: "att_" + Date.now() + "_" + Math.floor(Math.random() * 9999),
+                        name: file.name,
+                        ext: ext.slice(0, 5),
+                        size: formatBytes(file.size),
+                        status: "loading",
+                        isImage: true,
+                        mimeType: "image/jpeg",
+                        base64: "",
+                        previewUrl: "",
+                        text: "",
+                        words: 0
+                    };
+                    pendingAttachments.push(item);
+                    renderAttachmentsBar();
+                    updateSendButtonState();
+
+                    try {
+                        const compressed = await compressImageForAI(file);
+                        item.mimeType = compressed.mimeType;
+                        item.base64 = compressed.base64;
+                        item.previewUrl = compressed.previewUrl;
+                        item.status = "ready";
+                        const leftAfter = Math.max(0, quota.remaining - pendingAttachments.filter(a => a.isImage).length);
+                        showToast(`تم إرفاق الصورة (متبقي ${leftAfter} من 5 خلال هذه الساعة)`, "sage");
+                    } catch (err) {
+                        item.status = "error";
+                        showToast("تعذّر معالجة الصورة، جرّب صورة أخرى (PNG أو JPG)", "danger");
+                    }
+                    renderAttachmentsBar();
+                    updateSendButtonState();
+                    continue;
+                }
+
                 const item = {
                     id: "att_" + Date.now() + "_" + Math.floor(Math.random() * 9999),
                     name: file.name,
                     ext: ext.slice(0, 5),
                     size: formatBytes(file.size),
                     status: "loading",
+                    isImage: false,
                     text: "",
                     words: 0
                 };
@@ -7933,12 +8524,16 @@ ${sourceSection}
             const bar = document.getElementById("attachmentsBar");
             bar.classList.toggle("has-files", pendingAttachments.length > 0);
             bar.innerHTML = pendingAttachments.map(a => {
-                const statusTxt = a.status === "loading" ? "جاري الاستخراج..." :
-                    a.status === "ready" ? `${a.words} كلمة · ${a.size}` :
-                        a.status === "empty" ? "بلا نص قابل للاستخراج" : "خطأ في القراءة";
+                const statusTxt = a.status === "loading" ? (a.isImage ? "جاري تجهيز الصورة..." : "جاري الاستخراج...") :
+                    a.isImage ? `صورة · ${a.size}` :
+                        a.status === "ready" ? `${a.words} كلمة · ${a.size}` :
+                            a.status === "empty" ? "بلا نص قابل للاستخراج" : "خطأ في القراءة";
+                const leadingBadge = a.isImage && a.previewUrl
+                    ? `<img src="${a.previewUrl}" class="file-chip-thumb" alt="" />`
+                    : `<span class="file-ext-badge ${a.status === "ready" ? "is-sage" : ""}">${a.status === "loading" ? DEV_ICONS.spinner : escapeHtml(a.ext)}</span>`;
                 return `
                     <div class="file-chip">
-                        <span class="file-ext-badge ${a.status === "ready" ? "is-sage" : ""}">${a.status === "loading" ? DEV_ICONS.spinner : escapeHtml(a.ext)}</span>
+                        ${leadingBadge}
                         <div class="file-chip-meta">
                             <span class="file-chip-name" title="${escapeHtml(a.name)}">${escapeHtml(a.name)}</span>
                             <span class="file-chip-sub">${escapeHtml(statusTxt)}</span>
@@ -8535,6 +9130,7 @@ ${sourceSection}
                 chat.title = val;
                 saveState();
                 renderSidebar();
+                if (chat.id === activeChatId) syncTopbarChatTitle(chat);
                 showToast("تم تحديث عنوان المحادثة", "sage");
             }
             closeModal("renameModal");
@@ -8735,13 +9331,26 @@ ${sourceSection}
 
             const input = document.getElementById("chatInput");
             let text = input.value.trim();
-            const readyFiles = pendingAttachments.filter(a => a.status === "ready");
-            const allFilesMeta = pendingAttachments.map(a => ({ name: a.name, ext: a.ext }));
+            const readyFiles = pendingAttachments.filter(a => a.status === "ready" && !a.isImage);
+            const readyImages = pendingAttachments.filter(a => a.status === "ready" && a.isImage && a.base64);
+            const allFilesMeta = pendingAttachments.filter(a => !a.isImage).map(a => ({ name: a.name, ext: a.ext }));
+            const allImagesMeta = readyImages.map(a => ({ name: a.name, previewUrl: a.previewUrl }));
 
             if (!text) return;
             if (pendingAttachments.some(a => a.status === "loading")) {
-                showToast("انتظر لحظة حتى يكتمل استخراج النص من الملف", "accent");
+                showToast("انتظر لحظة حتى يكتمل تجهيز المرفق", "accent");
                 return;
+            }
+
+            // Enforce & record 5-images-per-hour quota upon sending
+            if (readyImages.length > 0) {
+                const quota = getImageQuotaState();
+                if (readyImages.length > quota.remaining) {
+                    const mins = quota.waitMinutes || 60;
+                    showToast(`وصلت للحد الأقصى لإرفاق الصور (5 صور). يرجى الانتظار ${mins} دقيقة.`, "danger");
+                    return;
+                }
+                recordImageQuotaUsage(readyImages.length);
             }
 
             const chosenStarter = selectedStarter;
@@ -8765,6 +9374,7 @@ ${sourceSection}
                 role: "user",
                 text,
                 files: allFilesMeta,
+                images: allImagesMeta,
                 time: nowTimeLabel()
             });
 
@@ -8784,11 +9394,13 @@ ${sourceSection}
                 ? "يبني الاختبار بالذكاء الاصطناعي…"
                 : chosenTool === "summary"
                     ? "يُلخّص المحتوى بالذكاء الاصطناعي…"
-                    : "يفكّر Samt Ai…";
+                    : readyImages.length > 0
+                        ? "يحلّل الصورة بالذكاء الاصطناعي…"
+                        : "يفكّر Samt Ai…";
             mountThinkingRow(statusHint);
 
             try {
-                const reply = await processUserRequestAsync(chat, effectivePrompt, combinedFileText, sourceFileNames, chosenTool, snapshotQuizCfg, snapshotSummaryCfg);
+                const reply = await processUserRequestAsync(chat, effectivePrompt, combinedFileText, sourceFileNames, chosenTool, snapshotQuizCfg, snapshotSummaryCfg, readyImages);
                 if (!isStreaming) return; // cancelled by user
                 if (reply && reply.alreadyStreamed) {
                     finalizeStream(reply.text);
@@ -8845,7 +9457,7 @@ ${sourceSection}
             updateSendButtonState();
         }
 
-        async function processUserRequestAsync(chat, userText, fileText, fileNames, explicitTool, qCfg, sCfg) {
+        async function processUserRequestAsync(chat, userText, fileText, fileNames, explicitTool, qCfg, sCfg, images = []) {
             const lower = userText.toLowerCase();
 
             // 1. Direct JSON Paste Import
@@ -8903,7 +9515,7 @@ ${sourceSection}
                 const cleanHint = fileNames ? fileNames.replace(/\.[^.]+$/, "") : "";
 
                 // Try real Vertex AI / Gemini first, fallback gracefully to local document engine
-                let quizData = await generateQuizWithAI(effectiveSource, userText, spec, cleanHint, 1, []);
+                let quizData = await generateQuizWithAI(effectiveSource, userText, spec, cleanHint, 1, [], images);
                 let usedLiveAi = Boolean(quizData);
                 if (!quizData) {
                     quizData = buildQuizFromContent(effectiveSource, spec, cleanHint, 1);
@@ -8939,7 +9551,7 @@ ${sourceSection}
                 const effectiveSource = fileText || (userText.length > 140 ? userText : "");
                 const cleanHint = fileNames ? fileNames.replace(/\.[^.]+$/, "") : "";
 
-                let summaryData = await generateSummaryWithAI(effectiveSource, userText, sCfg.style || "auto", cleanHint, 1);
+                let summaryData = await generateSummaryWithAI(effectiveSource, userText, sCfg.style || "auto", cleanHint, 1, images);
                 let usedLiveAi = Boolean(summaryData);
                 if (!summaryData) {
                     summaryData = buildSummaryFromContent(effectiveSource, sCfg.style || "auto", cleanHint, 1);
@@ -8996,7 +9608,7 @@ ${sourceSection}
                         }
                     });
                 }
-            });
+            }, images);
 
             if (streamRes && streamRes.ok && streamRes.text) {
                 return { text: streamRes.text, alreadyStreamed: true };
@@ -9092,9 +9704,23 @@ ${sourceSection}
             finalizeStream(partial || activeStreamContext.fullText);
         }
 
+        function syncTopbarChatTitle(chat) {
+            const el = document.getElementById("topbarChatTitle");
+            if (!el) return;
+            const hasMsgs = chat && chat.messages && chat.messages.length > 0;
+            if (hasMsgs && chat.title) {
+                el.textContent = chat.title;
+                el.classList.add("is-visible");
+            } else {
+                el.textContent = "";
+                el.classList.remove("is-visible");
+            }
+        }
+
         function renderChatMessages(chat) {
             const container = document.getElementById("chatMessagesContainer");
             const emptyState = document.getElementById("chatEmptyState");
+            syncTopbarChatTitle(chat);
 
             if (!chat || !chat.messages || chat.messages.length === 0) {
                 emptyState.classList.remove("is-hidden");
@@ -9124,8 +9750,15 @@ ${sourceSection}
                     </div>
                 ` : "";
 
+                const imagesHtml = msg.images && msg.images.length ? `
+                    <div class="msg-user-images">
+                        ${msg.images.map(im => `<img src="${im.previewUrl}" class="msg-user-img" alt="${escapeHtml(im.name || 'صورة مرفقة')}" />`).join("")}
+                    </div>
+                ` : "";
+
                 return `
                     <div class="msg-row msg-user-wrap">
+                        ${imagesHtml}
                         ${filesHtml}
                         <div class="msg-user-bubble">${escapeHtml(msg.text)}</div>
                     </div>
@@ -11255,7 +11888,7 @@ ${sourceSection}
                 return;
             }
 
-            if (enabled) {
+            if (enabled && prefs.snowEnabled !== false) {
                 if (snowStopTimer) { clearTimeout(snowStopTimer); snowStopTimer = null; }
                 setupSnowInteraction();
                 setupSnowWindInteraction();
@@ -11356,6 +11989,7 @@ ${sourceSection}
 
             loadPrefs();
             loadState();
+            initPeekingOwl();
             renderSidebar();
             renderChatMessages(getActiveChat());
             updateSendButtonState();
