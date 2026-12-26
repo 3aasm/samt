@@ -30,14 +30,17 @@
 	<!-- Editorial Arabic & Technical Typography -->
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+	<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+	<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
 	<link
 		href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
 		rel="stylesheet">
 
-	<!-- Firebase SDK (Auth + Cloud Firestore) -->
-	<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-	<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-	<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+	<!-- Firebase SDK (Auth + Cloud Firestore) — deferred so mobile renders instantly -->
+	<script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+	<script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+	<script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 
 	<style>
 		/* =====================================================================
@@ -5839,6 +5842,10 @@
 									d="M15.6 10.2c-.3-.7-1-1-1.8-1-.9 0-1.6.5-1.6 1.2 0 .8.6 1.1 1.7 1.3 1.1.2 1.8.6 1.8 1.4 0 .9-.8 1.6-1.9 1.6-.9 0-1.6-.4-1.9-1.1" />
 								<path style="stroke-width:1.55;"
 									d="M21.6 10.3a2.2 2.2 0 0 0-1.9-1.1c-1.3 0-2.2 1.1-2.2 2.8s.9 2.8 2.2 2.8c1.1 0 1.9-.6 2-1.7v-1h-1.8" />
+								<path style="stroke-width:1.55;" d="M5.1 14.8V9.2l3.8 5.6V9.2" />
+								<path style="stroke-width:1.55;" d="M14.3 9.2h-3.2v5.6h3.2" />
+								<path style="stroke-width:1.55;" d="M11.1 12h2.6" />
+								<path style="stroke-width:1.55;" d="M16.3 9.2l1.3 5.6 1.5-3.6 1.5 3.6 1.3-5.6" />
 							</svg>
 							<span>محادثة جديدة</span>
 						</span>
@@ -7100,9 +7107,42 @@
 		}
 
 		/* -------------------------------------------------------------------
-		   3B. FIREBASE AUTHENTICATION & FIRESTORE CLOUD SYNC
+		   3B. FIREBASE AUTHENTICATION & FIRESTORE CLOUD SYNC (INSTANT MOBILE CACHE)
 		   ------------------------------------------------------------------- */
+		const CACHED_USER_KEY = "samt_ai_cached_user_v1";
+
+		function loadCachedUserSnapshot() {
+			try {
+				const raw = localStorage.getItem(CACHED_USER_KEY);
+				if (!raw) return null;
+				const u = JSON.parse(raw);
+				return (u && u.uid) ? u : null;
+			} catch (e) { return null; }
+		}
+
+		function saveCachedUserSnapshot(user) {
+			try {
+				if (!user) {
+					localStorage.removeItem(CACHED_USER_KEY);
+					return;
+				}
+				localStorage.setItem(CACHED_USER_KEY, JSON.stringify({
+					uid: user.uid,
+					displayName: user.displayName || "",
+					email: user.email || "",
+					photoURL: user.photoURL || ""
+				}));
+			} catch (e) { }
+		}
+
 		function initFirebase() {
+			// Instant 0ms hydration of account UI from local cache before Firebase finishes handshake
+			const cached = loadCachedUserSnapshot();
+			if (cached && !currentUser) {
+				currentUser = cached;
+				renderAuthUI();
+			}
+
 			if (typeof window.firebase === "undefined") {
 				renderAuthUI();
 				return;
@@ -7113,8 +7153,14 @@
 				fbDb = firebase.firestore();
 				fbAuth.languageCode = "ar";
 
+				// Enable local IndexedDB cache so mobile loads chats instantaneously
+				try {
+					fbDb.enablePersistence({ synchronizeTabs: true }).catch(() => { });
+				} catch (e) { }
+
 				fbAuth.onAuthStateChanged(async (user) => {
 					currentUser = user || null;
+					saveCachedUserSnapshot(currentUser);
 					renderAuthUI();
 					if (currentUser) {
 						await syncUserProfileAndChats();
@@ -7140,24 +7186,67 @@
 			setSyncIndicator("syncing", "جاري مزامنة المحادثات...");
 			try {
 				const userRef = fbDb.collection("users").doc(currentUser.uid);
-				const docSnap = await userRef.get();
-				if (docSnap.exists && docSnap.data().customPhoto) {
-					try { localStorage.setItem(`samt_avatar_${currentUser.uid}`, docSnap.data().customPhoto); } catch (e) { }
-					renderAuthUI();
-				}
-				await userRef.set({
+
+				// Run profile fetch & chats sync IN PARALLEL (eliminates 3-step sequential waterfall on mobile!)
+				const profileTask = userRef.get().then(docSnap => {
+					if (docSnap.exists && docSnap.data().customPhoto) {
+						try { localStorage.setItem(`samt_avatar_${currentUser.uid}`, docSnap.data().customPhoto); } catch (e) { }
+						renderAuthUI();
+					}
+				}).catch(() => { });
+
+				// Update lastLoginAt in background without blocking chat loading
+				userRef.set({
 					displayName: currentUser.displayName || "",
 					email: currentUser.email || "",
 					photoURL: currentUser.photoURL || "",
 					lastLoginAt: Date.now()
-				}, { merge: true });
+				}, { merge: true }).catch(() => { });
 
-				await syncChatsWithCloud(false);
+				await Promise.all([syncChatsWithCloud(false), profileTask]);
 				setSyncIndicator("ok", "تمت المزامنة مع Firebase");
 			} catch (err) {
 				console.warn("Firestore sync warning:", err);
 				setSyncIndicator("offline", "المزامنة السحابية غير متاحة حالياً");
 			}
+		}
+
+		function applyCloudChatSnapshot(snap) {
+			const cloudChats = [];
+			const cloudIds = new Set();
+
+			snap.forEach(doc => {
+				const d = doc.data();
+				if (d && d.id) {
+					cloudIds.add(d.id);
+					cloudChats.push({
+						id: d.id,
+						title: d.title || "محادثة محفوظة",
+						pinned: !!d.pinned,
+						pinnedAt: d.pinnedAt || 0,
+						createdAt: d.createdAt || nowTimeLabel(),
+						updatedAt: d.updatedAt || Date.now(),
+						messages: Array.isArray(d.messages) ? d.messages : [],
+						artifacts: d.artifacts && typeof d.artifacts === "object" ? d.artifacts : {}
+					});
+				}
+			});
+
+			const localToUpload = chats.filter(c => !cloudIds.has(c.id) && (c.messages.length > 0 || Object.keys(c.artifacts || {}).length > 0));
+			const merged = [...localToUpload, ...cloudChats];
+
+			if (merged.length > 0) {
+				merged.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+				const current = getActiveChat();
+				const keepFreshBlank = isBlankChat(current);
+				chats = keepFreshBlank ? [current, ...merged.filter(c => c.id !== current.id)] : merged;
+				if (!chats.some(c => c.id === activeChatId)) activeChatId = chats[0].id;
+				saveState(true);
+				renderSidebar();
+				renderChatMessages(getActiveChat());
+			}
+
+			return localToUpload;
 		}
 
 		async function syncChatsWithCloud(notify = false) {
@@ -7167,42 +7256,22 @@
 			}
 			setSyncIndicator("syncing", "جاري المزامنة...");
 			try {
-				const colRef = fbDb.collection("users").doc(currentUser.uid).collection("chats");
-				const snap = await colRef.orderBy("updatedAt", "desc").limit(40).get();
-				const cloudChats = [];
-				const cloudIds = new Set();
+				const q = fbDb.collection("users").doc(currentUser.uid).collection("chats").orderBy("updatedAt", "desc").limit(40);
 
-				snap.forEach(doc => {
-					const d = doc.data();
-					if (d && d.id) {
-						cloudIds.add(d.id);
-						cloudChats.push({
-							id: d.id,
-							title: d.title || "محادثة محفوظة",
-							createdAt: d.createdAt || nowTimeLabel(),
-							updatedAt: d.updatedAt || Date.now(),
-							messages: Array.isArray(d.messages) ? d.messages : [],
-							artifacts: d.artifacts && typeof d.artifacts === "object" ? d.artifacts : {}
-						});
+				// 1) Instant local IndexedDB cache read (<20ms on mobile!)
+				try {
+					const cachedSnap = await q.get({ source: "cache" });
+					if (cachedSnap && !cachedSnap.empty) {
+						applyCloudChatSnapshot(cachedSnap);
 					}
-				});
+				} catch (e) { }
 
-				// Upload non-empty local chats that aren't in cloud yet
-				const localToUpload = chats.filter(c => !cloudIds.has(c.id) && (c.messages.length > 0 || Object.keys(c.artifacts || {}).length > 0));
-				for (const lc of localToUpload) {
-					await pushChatToCloud(lc);
-					cloudChats.unshift(lc);
-				}
+				// 2) Fresh server sync to pull latest updates from other devices
+				const serverSnap = await q.get({ source: "server" });
+				const localToUpload = applyCloudChatSnapshot(serverSnap);
 
-				if (cloudChats.length > 0) {
-					cloudChats.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-					const current = getActiveChat();
-					const keepFreshBlank = isBlankChat(current);
-					chats = keepFreshBlank ? [current, ...cloudChats.filter(c => c.id !== current.id)] : cloudChats;
-					if (!chats.some(c => c.id === activeChatId)) activeChatId = chats[0].id;
-					saveState(true);
-					renderSidebar();
-					renderChatMessages(getActiveChat());
+				if (localToUpload.length > 0) {
+					Promise.all(localToUpload.map(lc => pushChatToCloud(lc))).catch(() => { });
 				}
 
 				setSyncIndicator("ok", "محفوظ في قاعدة البيانات السحابية");
@@ -7582,6 +7651,7 @@
 
 		async function signOutUser() {
 			closeAccountPopover();
+			saveCachedUserSnapshot(null);
 			if (!fbAuth) return;
 			try {
 				await fbAuth.signOut();
