@@ -356,6 +356,76 @@
 			letter-spacing: -0.02em;
 		}
 
+		/* Shared-Element Flying Intro Owl -> Lands on Home Perch Branch */
+		.flying-intro-owl {
+			position: fixed;
+			z-index: 260;
+			pointer-events: none;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			will-change: transform, opacity;
+			filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.28));
+		}
+
+		.flying-owl-wing {
+			position: absolute;
+			top: 34%;
+			width: 24px;
+			height: 16px;
+			pointer-events: none;
+			opacity: 0.9;
+		}
+
+		.flying-owl-wing.is-left {
+			left: -14px;
+			transform-origin: 100% 50%;
+			animation: owlWingFlapL 0.22s ease-in-out infinite alternate;
+		}
+
+		.flying-owl-wing.is-right {
+			right: -14px;
+			transform-origin: 0% 50%;
+			animation: owlWingFlapR 0.22s ease-in-out infinite alternate;
+		}
+
+		@keyframes owlWingFlapL {
+			from { transform: rotate(22deg) scaleY(0.85); }
+			to { transform: rotate(-30deg) scaleY(1.05); }
+		}
+
+		@keyframes owlWingFlapR {
+			from { transform: rotate(-22deg) scaleY(0.85); }
+			to { transform: rotate(30deg) scaleY(1.05); }
+		}
+
+		.owl-hero-frame.is-awaiting-landing {
+			opacity: 0 !important;
+			transition: none !important;
+		}
+
+		.owl-hero-frame.is-perch-landed {
+			animation: owlPerchSettle 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+		}
+
+		@keyframes owlPerchSettle {
+			0% { transform: translate3d(0, -5px, 0) scale(1.04, 0.96); }
+			40% { transform: translate3d(0, 3px, 0) scale(1.03, 0.94); }
+			74% { transform: translate3d(0, -1.5px, 0) scale(0.99, 1.02); }
+			100% { transform: translate3d(0, 0, 0) scale(1, 1); }
+		}
+
+		.owl-perch-branch.is-branch-dip {
+			animation: owlBranchDip 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+		}
+
+		@keyframes owlBranchDip {
+			0% { transform: translateY(0); }
+			36% { transform: translateY(2.6px) scaleY(0.96); }
+			72% { transform: translateY(-0.8px); }
+			100% { transform: translateY(0); }
+		}
+
 		.app-shell {
 			display: flex;
 			width: 100%;
@@ -1763,6 +1833,12 @@
 			font-weight: 600;
 			letter-spacing: -0.02em;
 			line-height: 1.35;
+			transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+		}
+
+		.welcome-title.is-swapping {
+			opacity: 0;
+			transform: translateY(4px) scale(0.97);
 		}
 
 		.welcome-subtitle {
@@ -2256,6 +2332,116 @@
 			white-space: pre-wrap;
 			word-break: break-word;
 			box-shadow: var(--shadow-sm), var(--inner-highlight);
+		}
+
+		/* Disable text selection across site EXCEPT AI replies and input/textarea fields */
+		body {
+			user-select: none;
+			-webkit-user-select: none;
+			-webkit-touch-callout: none;
+		}
+
+		.msg-ai-content,
+		.msg-ai-content *,
+		input,
+		textarea,
+		[contenteditable="true"] {
+			user-select: text;
+			-webkit-user-select: text;
+			-webkit-touch-callout: default;
+		}
+
+		.msg-user-actions {
+			display: flex;
+			align-items: center;
+			justify-content: flex-start;
+			gap: 4px;
+			margin-top: 4px;
+			opacity: 0.72;
+			transition: opacity 0.16s ease;
+		}
+
+		@media (hover: hover) {
+			.msg-user-actions {
+				opacity: 0;
+			}
+
+			.msg-user-wrap:hover .msg-user-actions,
+			.msg-user-wrap:focus-within .msg-user-actions {
+				opacity: 1;
+			}
+		}
+
+		.msg-user-edit-btn {
+			height: 26px;
+			padding: 0 9px;
+			border-radius: 999px;
+			display: inline-flex;
+			align-items: center;
+			gap: 5px;
+			font-size: 11.5px;
+			font-weight: 500;
+			color: var(--text-muted);
+			background: transparent;
+			border: 1px solid transparent;
+			cursor: pointer;
+			transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+		}
+
+		.msg-user-edit-btn:hover {
+			background: var(--bg-hover);
+			color: var(--text-primary);
+			border-color: var(--border-subtle);
+		}
+
+		.msg-user-edit-card {
+			width: min(92%, 560px);
+			padding: 12px 14px;
+			border-radius: 20px;
+			background: #1C1C1C;
+			border: 1px solid rgba(255, 255, 255, 0.1);
+			box-shadow: 0 14px 34px rgba(0, 0, 0, 0.44);
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+		}
+
+		[data-theme="light"] .msg-user-edit-card {
+			background: var(--bg-surface);
+			border-color: var(--border-default);
+			box-shadow: 0 12px 28px rgba(45, 32, 16, 0.12);
+		}
+
+		.msg-user-edit-ta {
+			width: 100%;
+			min-height: 54px;
+			max-height: 220px;
+			padding: 9px 12px;
+			border-radius: 13px;
+			background: rgba(255, 255, 255, 0.05);
+			border: 1px solid rgba(255, 255, 255, 0.09);
+			color: var(--text-primary);
+			font-family: var(--font-sans);
+			font-size: 14px;
+			line-height: 1.65;
+			resize: vertical;
+		}
+
+		[data-theme="light"] .msg-user-edit-ta {
+			background: var(--bg-input);
+			border-color: var(--border-default);
+		}
+
+		.msg-user-edit-ta:focus {
+			outline: none;
+			border-color: var(--accent-border);
+		}
+
+		.msg-user-edit-actions {
+			display: flex;
+			align-items: center;
+			justify-content: flex-end;
+			gap: 8px;
 		}
 
 		.msg-ai-wrap {
@@ -3445,6 +3631,82 @@
 			transform: scale(0.93);
 		}
 
+		/* Floating Highlight-to-Ask Pill (appears when user selects text in an AI reply) */
+		.selection-ask-btn {
+			position: fixed;
+			z-index: 240;
+			height: 36px;
+			padding: 0 14px;
+			border-radius: 999px;
+			background: #1C1C1C;
+			border: 1px solid var(--accent-border);
+			box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+			color: var(--accent);
+			font-size: 12.5px;
+			font-weight: 600;
+			display: none;
+			align-items: center;
+			gap: 7px;
+			cursor: pointer;
+			white-space: nowrap;
+			transform: translate3d(-50%, 0, 0);
+			transition: transform 0.14s ease, opacity 0.14s ease;
+		}
+
+		[data-theme="light"] .selection-ask-btn {
+			background: var(--bg-surface);
+			box-shadow: 0 10px 26px rgba(45, 32, 16, 0.18);
+		}
+
+		.selection-ask-btn.is-visible {
+			display: inline-flex;
+			animation: msgReveal 0.14s var(--ease-out);
+		}
+
+		.selected-quote-chip {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			max-width: min(100%, 340px);
+			height: 34px;
+			padding: 0 12px 0 4px;
+			border-radius: 999px;
+			background: var(--accent-soft);
+			border: 1px solid var(--accent-border);
+			color: var(--text-primary);
+			font-size: 12px;
+			font-weight: 500;
+			flex-shrink: 0;
+		}
+
+		.selected-quote-text {
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+			max-width: 245px;
+			color: var(--text-primary);
+		}
+
+		.quiz-page-badge {
+			display: inline-flex;
+			align-items: center;
+			gap: 4px;
+			margin-inline-start: 6px;
+			padding: 1px 8px;
+			border-radius: 999px;
+			background: rgba(255, 255, 255, 0.08);
+			border: 1px solid rgba(255, 255, 255, 0.14);
+			color: var(--text-primary);
+			font-size: 11px;
+			font-weight: 600;
+			vertical-align: middle;
+		}
+
+		[data-theme="light"] .quiz-page-badge {
+			background: rgba(34, 26, 18, 0.07);
+			border-color: var(--border-default);
+		}
+
 		.composer-mic-btn.is-recording {
 			color: var(--danger);
 			background: var(--danger-soft);
@@ -3458,9 +3720,12 @@
 		}
 
 		@keyframes micRecordPulse {
-			0%, 100% {
+
+			0%,
+			100% {
 				box-shadow: 0 0 0 2px var(--danger-soft);
 			}
+
 			50% {
 				box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.22);
 			}
@@ -6516,7 +6781,7 @@
 										stroke-linecap="round" />
 								</svg>
 							</div>
-							<h1 class="welcome-title">كيف يمكنني مساعدتك اليوم؟</h1>
+							<h1 id="welcomeTitle" class="welcome-title">كيف يمكنني مساعدتك اليوم؟</h1>
 						</div>
 					</div>
 
@@ -6558,8 +6823,9 @@
 						</button>
 					</div>
 
-					<!-- Right-Aligned Tray Directly Above Composer (Selected Option + Attached Files) -->
+					<!-- Right-Aligned Tray Directly Above Composer (Selected Quote + Selected Option + Attached Files) -->
 					<div id="composerTopTray" class="composer-top-tray">
+						<div id="selectedQuoteWrap" style="display:contents;"></div>
 						<div id="selectedStarterWrap" style="display:contents;"></div>
 						<div id="attachmentsBar" class="attachments-bar"></div>
 					</div>
@@ -7261,6 +7527,17 @@
 			</div>
 		</div>
 	</div>
+
+	<button type="button" id="selectionAskBtn" class="selection-ask-btn"
+		onpointerdown="event.preventDefault(); applySelectedQuoteToComposer();"
+		onclick="applySelectedQuoteToComposer();" aria-label="اسأل عن هذا الجزء">
+		<svg class="dev-icon" style="width:14px;height:14px;" viewBox="0 0 24 24" aria-hidden="true">
+			<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+			<path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+			<line x1="12" x2="12.01" y1="17" y2="17" />
+		</svg>
+		<span>اسأل عن هذا الجزء</span>
+	</button>
 
 	<div id="numberWheelModal" class="modal-overlay wheel-modal-overlay"
 		onclick="if(event.target===this) closeNumberWheelPicker()">
@@ -8465,6 +8742,11 @@
 				? `\n\nالمحتوى المصدري من الملف المرفق (اصنع جميع الأسئلة بدقة من هذا النص فقط):\n"""\n${sourceText.slice(0, 32000)}\n"""`
 				: `\n\nطلب المستخدم وموضوع الاختبار:\n"${userInstruction || "اختبار شامل في علم النفس السيبراني"}"`;
 
+			const hasPageMarkers = /\[\[(?:صفحة|شريحة)\s*\d+\]\]/.test(sourceText || "");
+			const pageRule = hasPageMarkers
+				? `\n- مهم جداً: النص المصدري مقسّم بعلامات [[صفحة X]] أو [[شريحة X]]. أضف لكل سؤال (mcq و tf و essay) حقل "page" يذكر رقم الصفحة أو الشريحة التي وردت فيها الإجابة بدقة (مثال: "صفحة 3" أو "شريحة 5").`
+				: "";
+
 			const prompt = `أنت أستاذ أكاديمي خبير في صياغة الاختبارات الاحترافية باللغة العربية الفصحى الواضحة.
 المطلوب إنشاء اختبار تفاعلي جديد (النموذج رقم ${variant}) بصيغة JSON صالحة فقط بدون أي نص خارج JSON.
 
@@ -8472,7 +8754,7 @@
 - عدد أسئلة الاختيار من متعدد (mcq): بالضبط ${spec.mcq} سؤالاً
 - عدد أسئلة الصواب والخطأ (tf): بالضبط ${spec.tf} سؤالاً
 - عدد الأسئلة المقالية (essay): بالضبط ${spec.essay} سؤالاً
-(إذا كان عدد نوع معيّن يساوي 0 فاجعل مصفوفته فارغة []).
+(إذا كان عدد نوع معيّن يساوي 0 فاجعل مصفوفته فارغة []).${pageRule}
 ${avoidBlock}
 ${sourceSection}
 
@@ -8480,13 +8762,13 @@ ${sourceSection}
 {
   "name": "عنوان واضح ومختصر للاختبار${titleHint ? " حول " + titleHint : ""}",
   "mcq": [
-	{ "id": "mcq_1", "q": "1. نص السؤال؟", "options": { "A": "خيار أ", "B": "خيار ب", "C": "خيار ج", "D": "خيار د" }, "ans": "A", "exp": "تفسير موجز ودقيق للإجابة الصحيحة." }
+	{ "id": "mcq_1", "q": "1. نص السؤال؟", "options": { "A": "خيار أ", "B": "خيار ب", "C": "خيار ج", "D": "خيار د" }, "ans": "A", "exp": "تفسير موجز ودقيق للإجابة الصحيحة.", "page": "${hasPageMarkers ? "صفحة 1" : ""}" }
   ],
   "tf": [
-	{ "id": "tf_1", "q": "نص العبارة.", "ans": "T", "exp": "توضيح سبب الصواب أو الخطأ." }
+	{ "id": "tf_1", "q": "نص العبارة.", "ans": "T", "exp": "توضيح سبب الصواب أو الخطأ.", "page": "${hasPageMarkers ? "صفحة 1" : ""}" }
   ],
   "essay": [
-	{ "id": "essay_1", "q": "سؤال مقالي تحليلي؟", "marks": "5 درجات", "model": ["نقطة نموذجية أولى", "نقطة نموذجية ثانية", "نقطة نموذجية ثالثة"] }
+	{ "id": "essay_1", "q": "سؤال مقالي تحليلي؟", "marks": "5 درجات", "model": ["نقطة نموذجية أولى", "نقطة نموذجية ثانية", "نقطة نموذجية ثالثة"], "page": "${hasPageMarkers ? "صفحة 1" : ""}" }
   ]
 }`;
 
@@ -8519,19 +8801,22 @@ ${sourceSection}
 					q: `${num++}. ${String(q.q || "").replace(/^[٠-٩\d]+\.\s*/, "")}`,
 					options: q.options || { A: "أ", B: "ب", C: "ج", D: "د" },
 					ans: String(q.ans || "A").toUpperCase().replace(/[^ABCD]/g, "") || "A",
-					exp: q.exp || "وفقاً للمحتوى المصدري."
+					exp: q.exp || "وفقاً للمحتوى المصدري.",
+					page: String(q.page || "").trim()
 				}));
 				const cleanTf = tfs.map((q, i) => ({
 					id: `tf_${i + 1}`,
 					q: `${num++}. ${String(q.q || "").replace(/^[٠-٩\d]+\.\s*/, "")}`,
 					ans: String(q.ans || "T").toUpperCase().startsWith("F") ? "F" : "T",
-					exp: q.exp || "وفقاً للمحتوى المصدري."
+					exp: q.exp || "وفقاً للمحتوى المصدري.",
+					page: String(q.page || "").trim()
 				}));
 				const cleanEssay = essays.map((q, i) => ({
 					id: `essay_${i + 1}`,
 					q: `${num++}. ${String(q.q || "").replace(/^[٠-٩\d]+\.\s*/, "")}`,
-					marks: q.marks || "تقييم ذاتي",
-					model: Array.isArray(q.model) && q.model.length ? q.model : [String(q.model || "راجع النقاط الأساسية في المحتوى.")]
+					marks: q.marks || "5 درجات",
+					model: Array.isArray(q.model) && q.model.length ? q.model : [String(q.model || "راجع النقاط الأساسية في المحتوى.")],
+					page: String(q.page || "").trim()
 				}));
 
 				return {
@@ -8646,7 +8931,7 @@ ${sourceSection}
 			userParts.push({ text: currentPrompt });
 			history.push({ role: "user", parts: userParts });
 
-			const systemInstruction = "أنت Samt Ai، مساعد ذكي عربي سريع وواضح ومباشر. أجب بإيجاز ومنهجية وتنسيق نظيف.";
+			const systemInstruction = "أنت Samt Ai، مساعد ذكي عربي سريع وواضح ومباشر. أجب بإيجاز ومنهجية وتنسيق نظيف مع الحرص على وجود مسافات واضحة بين جميع الكلمات وعدم التصاقها أبداً. في نهاية كل إجابة مفيدة، اختم بسطر واحد لطيف ومختصر تسأل فيه المستخدم إن كان لديه سؤال حول أي نقطة معيّنة، مع تذكيره بأنه يمكنه تحديد أي جزء من النص وسؤالك عنه مباشرة.";
 
 			return await callSamtAIStream({
 				contents: history,
@@ -9271,15 +9556,105 @@ ${sourceSection}
 			compare: { label: "شرح ومقارنة", tone: "is-neutral", tool: null, placeholder: "اكتب المفهومين أو الموضوع الذي تريد شرحه ومقارنته..." }
 		};
 
+		let selectedQuoteText = "";
+
 		function syncComposerTopTray() {
 			const tray = document.getElementById("composerTopTray");
 			const startersStack = document.getElementById("quickStartersStack");
 			const active = getActiveChat();
 			const isBlank = !active || !active.messages || active.messages.length === 0;
-			const hasTrayItems = Boolean(selectedStarter) || pendingAttachments.length > 0;
+			const hasTrayItems = Boolean(selectedQuoteText) || Boolean(selectedStarter) || pendingAttachments.length > 0;
 			if (tray) tray.classList.toggle("is-visible", hasTrayItems);
 			if (startersStack) startersStack.classList.toggle("is-visible", isBlank && !selectedStarter);
 		}
+
+		function renderSelectedQuote() {
+			const wrap = document.getElementById("selectedQuoteWrap");
+			if (!wrap) return;
+			if (!selectedQuoteText) {
+				wrap.innerHTML = "";
+				syncComposerTopTray();
+				return;
+			}
+			const preview = selectedQuoteText.length > 52 ? selectedQuoteText.slice(0, 52) + "…" : selectedQuoteText;
+			wrap.innerHTML = `
+				<span class="selected-quote-chip" title="${escapeHtml(selectedQuoteText)}">
+					<span class="selected-quote-text">«${escapeHtml(preview)}»</span>
+					<button type="button" class="selected-starter-remove" onclick="clearSelectedQuote()" aria-label="إلغاء النص المحدد">
+						<svg class="dev-icon" style="width:12px;height:12px;" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+					</button>
+				</span>
+			`;
+			syncComposerTopTray();
+		}
+
+		function clearSelectedQuote() {
+			selectedQuoteText = "";
+			renderSelectedQuote();
+		}
+
+		let pendingSelectionSnippet = "";
+
+		function hideSelectionAskBtn() {
+			const btn = document.getElementById("selectionAskBtn");
+			if (btn) btn.classList.remove("is-visible");
+		}
+
+		function applySelectedQuoteToComposer() {
+			const snippet = (pendingSelectionSnippet || (window.getSelection ? window.getSelection().toString() : "")).replace(/\s+/g, " ").trim();
+			hideSelectionAskBtn();
+			if (!snippet) return;
+			selectedQuoteText = snippet.slice(0, 380);
+			pendingSelectionSnippet = "";
+			renderSelectedQuote();
+			try { window.getSelection().removeAllRanges(); } catch (e) { }
+			const input = document.getElementById("chatInput");
+			if (input) {
+				input.placeholder = "اكتب سؤالك حول النص المحدد...";
+				input.focus();
+			}
+		}
+
+		function updateSelectionAskPopover() {
+			const btn = document.getElementById("selectionAskBtn");
+			if (!btn || !window.getSelection) return;
+			const sel = window.getSelection();
+			if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
+				hideSelectionAskBtn();
+				return;
+			}
+			const text = sel.toString().replace(/\s+/g, " ").trim();
+			if (text.length < 3) {
+				hideSelectionAskBtn();
+				return;
+			}
+			const range = sel.getRangeAt(0);
+			const ancestor = range.commonAncestorContainer;
+			const el = ancestor && ancestor.nodeType === 1 ? ancestor : (ancestor && ancestor.parentElement);
+			if (!el || !el.closest(".msg-ai-content")) {
+				hideSelectionAskBtn();
+				return;
+			}
+			const rect = range.getBoundingClientRect();
+			if (!rect || (rect.width === 0 && rect.height === 0)) {
+				hideSelectionAskBtn();
+				return;
+			}
+			pendingSelectionSnippet = text;
+			const cx = Math.max(92, Math.min(window.innerWidth - 92, rect.left + rect.width * 0.5));
+			const preferTop = rect.top > 74;
+			const topPos = preferTop ? (rect.top - 44) : Math.min(window.innerHeight - 52, rect.bottom + 10);
+			btn.style.left = `${Math.round(cx)}px`;
+			btn.style.top = `${Math.round(topPos)}px`;
+			btn.classList.add("is-visible");
+		}
+
+		document.addEventListener("selectionchange", () => {
+			clearTimeout(window._selAskTimer);
+			window._selAskTimer = setTimeout(updateSelectionAskPopover, 90);
+		});
+		document.addEventListener("mouseup", () => setTimeout(updateSelectionAskPopover, 30));
+		document.addEventListener("touchend", () => setTimeout(updateSelectionAskPopover, 120));
 
 		function renderSelectedStarter() {
 			const wrap = document.getElementById("selectedStarterWrap");
@@ -9471,7 +9846,7 @@ ${sourceSection}
 					if (line) lines.push(line);
 				}
 				if (lines.length) {
-					slideBlocks.push(`الشريحة ${slideNum}: ${lines[0]}\n${lines.slice(1).join("\n")}`);
+					slideBlocks.push(`[[شريحة ${slideNum}]]\nالشريحة ${slideNum}: ${lines[0]}\n${lines.slice(1).join("\n")}`);
 				}
 			}
 			return slideBlocks.join("\n\n");
@@ -9507,7 +9882,7 @@ ${sourceSection}
 						}
 					}
 					if (line.trim()) pageLines.push(line.trim());
-					if (pageLines.length) pages.push(pageLines.join("\n"));
+					if (pageLines.length) pages.push(`[[صفحة ${p}]]\n${pageLines.join("\n")}`);
 				}
 				const combined = pages.join("\n\n").trim();
 				if (combined.length >= 20) return combined;
@@ -10622,9 +10997,14 @@ ${sourceSection}
 			}
 
 			const chosenStarter = selectedStarter;
-			const effectivePrompt = (chosenStarter === "compare" && !/قارن|فرق|اشرح/.test(text))
+			const quotedSnippet = selectedQuoteText;
+			let effectivePrompt = (chosenStarter === "compare" && !/قارن|فرق|اشرح/.test(text))
 				? `اشرح وقارن بوضوح: ${text}`
 				: text;
+			if (quotedSnippet) {
+				effectivePrompt = `بخصوص هذه النقطة من ردك السابق:\n«${quotedSnippet}»\n\nسؤالي عنها: ${effectivePrompt}`;
+			}
+			const displayUserText = quotedSnippet ? `«${quotedSnippet}»\n\n${text}` : text;
 
 			const chat = getActiveChat();
 			if (chat.messages.length === 0) {
@@ -10634,13 +11014,17 @@ ${sourceSection}
 
 			const combinedFileText = readyFiles.map(f => f.text).join("\n\n");
 			const sourceFileNames = allFilesMeta.map(f => f.name).join("، ");
+			if (combinedFileText) {
+				chat.lastSourceText = combinedFileText.slice(0, 32000);
+				chat.lastSourceName = sourceFileNames;
+			}
 			const chosenTool = activeComposerTool;
 			const snapshotQuizCfg = JSON.parse(JSON.stringify(quizConfig));
 			const snapshotSummaryCfg = JSON.parse(JSON.stringify(summaryConfig));
 
 			chat.messages.push({
 				role: "user",
-				text,
+				text: displayUserText,
 				files: allFilesMeta,
 				images: allImagesMeta,
 				time: nowTimeLabel()
@@ -10649,6 +11033,8 @@ ${sourceSection}
 			input.value = "";
 			input.style.height = "auto";
 			selectedStarter = null;
+			selectedQuoteText = "";
+			renderSelectedQuote();
 			renderSelectedStarter();
 			pendingAttachments = [];
 			renderAttachmentsBar();
@@ -10779,24 +11165,73 @@ ${sourceSection}
 
 			if (wantsQuiz) {
 				const spec = resolveQuizSpec(userText, qCfg);
-				const effectiveSource = fileText || (userText.length > 140 ? userText : "");
-				const cleanHint = fileNames ? fileNames.replace(/\.[^.]+$/, "") : "";
 
-				// Try real Vertex AI / Gemini first, fallback gracefully to local document engine
-				let quizData = await generateQuizWithAI(effectiveSource, userText, spec, cleanHint, 1, [], images);
+				const strippedTopic = userText
+					.replace(/انشئ|أنشئ|اصنع|سوي|اعملي|اعمل|توليد|جهز|اعطني|أعطني|أريد|اريد|ممكن|لو سمحت|من فضلك|لي|اختبار|امتحان|كويز|quiz|create|make|generate|اخر|آخر|جديد|ثاني|غيره|تفاعلي|شامل|قصير|عن|من|في|على|هذا|هذه|نفس|الملف|المرفق|السابق|الدردشة|المحادثة/gi, " ")
+					.replace(/\d+/g, " ")
+					.replace(/[^\u0600-\u06FFa-zA-Z\s]/g, " ")
+					.replace(/\s+/g, " ")
+					.trim();
+
+				let resolvedSource = fileText || "";
+				let resolvedFileNames = fileNames || "";
+				let previousQuestions = [];
+				let nextVariant = 1;
+
+				const prevQuizzes = Object.values(chat.artifacts || {}).filter(a => a && a.type === "quiz");
+				if (prevQuizzes.length) {
+					nextVariant = prevQuizzes.length + 1;
+					prevQuizzes.forEach(a => {
+						if (a.data) {
+							(a.data.mcq || []).forEach(q => previousQuestions.push(q.q));
+							(a.data.tf || []).forEach(q => previousQuestions.push(q.q));
+							(a.data.essay || []).forEach(q => previousQuestions.push(q.q));
+						}
+					});
+				}
+
+				if (!resolvedSource && images.length === 0) {
+					const lastArtWithSource = Object.values(chat.artifacts || {}).reverse().find(a => a && a.sourceText && a.sourceText.trim().length >= 30);
+					const savedFileText = chat.lastSourceText || (lastArtWithSource ? lastArtWithSource.sourceText : "");
+					const savedFileName = chat.lastSourceName || (lastArtWithSource ? lastArtWithSource.sourceName : "");
+
+					if (savedFileText && strippedTopic.length < 4) {
+						resolvedSource = savedFileText;
+						resolvedFileNames = savedFileName;
+					} else if (userText.length > 140) {
+						resolvedSource = userText;
+					} else if (strippedTopic.length < 4) {
+						const priorMsgs = (chat.messages || []).slice(0, -1).filter(m => m && m.text && m.text.trim().length > 10);
+						if (priorMsgs.length >= 2) {
+							resolvedSource = priorMsgs.slice(-10).map(m => `${m.role === "user" ? "المستخدم" : "المساعد"}: ${m.text.slice(0, 900)}`).join("\n\n");
+							resolvedFileNames = "محتوى المحادثة";
+						} else {
+							return {
+								text: "عن أي موضوع تريد أن أصنع لك الاختبار؟ اكتب اسم الموضوع أو أرفق ملفاً (PDF أو Word أو PowerPoint) وسأجهّز لك الاختبار فوراً.",
+								artifactId: null
+							};
+						}
+					}
+				}
+
+				const cleanHint = resolvedFileNames && resolvedFileNames !== "محتوى المحادثة"
+					? resolvedFileNames.replace(/\.[^.]+$/, "")
+					: (strippedTopic.length >= 4 ? strippedTopic.slice(0, 40) : "");
+
+				let quizData = await generateQuizWithAI(resolvedSource, userText, spec, cleanHint, nextVariant, previousQuestions, images);
 				let usedLiveAi = Boolean(quizData);
 				if (!quizData) {
-					quizData = buildQuizFromContent(effectiveSource, spec, cleanHint, 1);
+					quizData = buildQuizFromContent(resolvedSource, spec, cleanHint, nextVariant);
 				}
 
 				const artId = saveArtifact(chat, {
 					type: "quiz",
 					title: quizData.name,
-					sourceName: fileNames || (effectiveSource ? "نص المحادثة" : "طلب مباشر"),
-					sourceText: effectiveSource.slice(0, 24000),
+					sourceName: resolvedFileNames || (resolvedSource ? "نص المحادثة" : "طلب مباشر"),
+					sourceText: resolvedSource.slice(0, 24000),
 					userPrompt: userText,
 					spec,
-					variant: 1,
+					variant: nextVariant,
 					data: quizData
 				});
 
@@ -10805,7 +11240,7 @@ ${sourceSection}
 				if (quizData.tf.length) parts.push(`${quizData.tf.length} صواب وخطأ`);
 				if (quizData.essay.length) parts.push(`${quizData.essay.length} مقالي`);
 				const totalQ = quizData.mcq.length + quizData.tf.length + quizData.essay.length;
-				const srcNote = fileNames ? ` استناداً إلى الملف **«${fileNames}»**` : "";
+				const srcNote = resolvedFileNames ? ` استناداً إلى **«${resolvedFileNames}»**` : "";
 				const capNote = spec.clamped ? `\n\nملاحظة: تم ضبط العدد عند الحد الأقصى المسموح به وهو **${MAX_QUIZ_QUESTIONS} سؤالاً** للاختبار الواحد.` : "";
 				const engineNote = usedLiveAi ? "" : `\n\n*(تم التوليد عبر المحرك المحلي بسبب انقطاع الاتصال المؤقت بالخادم السحابي)*`;
 
@@ -11079,6 +11514,76 @@ ${sourceSection}
 			scrollToBottom(false);
 		}
 
+		let editingUserMsgIdx = null;
+
+		function startEditUserMessage(idx) {
+			if (isStreaming) stopStreamingIfActive();
+			const chat = getActiveChat();
+			if (!chat || !chat.messages || !chat.messages[idx] || chat.messages[idx].role !== "user") return;
+			editingUserMsgIdx = idx;
+			renderChatMessages(chat);
+			requestAnimationFrame(() => {
+				const ta = document.getElementById(`userEditInput_${idx}`);
+				if (ta) {
+					ta.style.height = "auto";
+					ta.style.height = Math.min(220, ta.scrollHeight + 4) + "px";
+					ta.focus();
+					ta.setSelectionRange(ta.value.length, ta.value.length);
+				}
+			});
+		}
+
+		function cancelEditUserMessage() {
+			editingUserMsgIdx = null;
+			renderChatMessages(getActiveChat());
+		}
+
+		async function saveEditedUserMessage(idx) {
+			const chat = getActiveChat();
+			if (!chat || !chat.messages || !chat.messages[idx] || chat.messages[idx].role !== "user") return;
+			const ta = document.getElementById(`userEditInput_${idx}`);
+			const newText = ta ? ta.value.trim() : "";
+			if (!newText) {
+				showToast("اكتب نص الرسالة أولاً", "accent");
+				if (ta) ta.focus();
+				return;
+			}
+			if (isStreaming) stopStreamingIfActive();
+
+			editingUserMsgIdx = null;
+			// Keep messages up to edited index, update text, and remove old replies after it
+			chat.messages = chat.messages.slice(0, idx + 1);
+			chat.messages[idx].text = newText;
+			chat.messages[idx].time = nowTimeLabel();
+			saveState();
+			renderSidebar();
+			renderChatMessages(chat);
+
+			mountThinkingRow("يفكّر Samt Ai…");
+			try {
+				const snapshotQuizCfg = JSON.parse(JSON.stringify(quizConfig));
+				const snapshotSummaryCfg = JSON.parse(JSON.stringify(summaryConfig));
+				const reply = await processUserRequestAsync(chat, newText, "", "", null, snapshotQuizCfg, snapshotSummaryCfg, []);
+				if (!isStreaming) return;
+				if (reply && reply.alreadyStreamed) {
+					finalizeStream(reply.text);
+				} else {
+					streamAiReply(chat, reply, true);
+				}
+			} catch (err) {
+				if (err && err.name === "AbortError") {
+					if (activeStreamContext && activeStreamContext.livePartial) {
+						finalizeStream(activeStreamContext.livePartial);
+					} else {
+						cleanupThinkingRow();
+					}
+					return;
+				}
+				cleanupThinkingRow();
+				showToast("حدث خطأ أثناء إعادة الإرسال، أعد المحاولة", "danger");
+			}
+		}
+
 		function createMessageHTML(chat, msg, idx) {
 			if (msg.role === "user") {
 				const filesHtml = msg.files && msg.files.length ? `
@@ -11098,11 +11603,36 @@ ${sourceSection}
 					</div>
 				` : "";
 
+				if (editingUserMsgIdx === idx) {
+					return `
+						<div class="msg-row msg-user-wrap">
+							${imagesHtml}
+							${filesHtml}
+							<div class="msg-user-edit-card">
+								<textarea id="userEditInput_${idx}" class="msg-user-edit-ta" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();saveEditedUserMessage(${idx});}else if(event.key==='Escape'){cancelEditUserMessage();}">${escapeHtml(msg.text)}</textarea>
+								<div class="msg-user-edit-actions">
+									<button type="button" class="rename-card-btn is-cancel" style="flex:0 0 auto;height:34px;padding:0 14px;font-size:12.5px;" onclick="cancelEditUserMessage()">إلغاء</button>
+									<button type="button" class="rename-card-btn is-save" style="flex:0 0 auto;height:34px;padding:0 16px;font-size:12.5px;" onclick="saveEditedUserMessage(${idx})">حفظ وإرسال</button>
+								</div>
+							</div>
+						</div>
+					`;
+				}
+
 				return `
 					<div class="msg-row msg-user-wrap">
 						${imagesHtml}
 						${filesHtml}
 						<div class="msg-user-bubble">${escapeHtml(msg.text)}</div>
+						<div class="msg-user-actions no-print">
+							<button type="button" class="msg-user-edit-btn" onclick="startEditUserMessage(${idx})" title="تعديل الرسالة" aria-label="تعديل الرسالة">
+								<svg class="dev-icon" style="width:13px;height:13px;" viewBox="0 0 24 24" aria-hidden="true">
+									<path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L8 18l-4.5 1.2L4.7 14.7 16.5 3.5Z" />
+									<path d="M11 20.2c2.2.3 4.2-.2 5.6-1.4" />
+								</svg>
+								<span>تعديل</span>
+							</button>
+						</div>
 					</div>
 				`;
 			}
@@ -11548,7 +12078,7 @@ ${sourceSection}
 					<div id="modelAns_${escapeHtml(item.id)}" class="collapse-wrap">
 						<div class="collapse-inner">
 							<div class="model-ans-box">
-								<span class="model-ans-title">نموذج الإجابة :</span>
+								<span class="model-ans-title">نموذج الإجابة :${item.page ? `<span class="quiz-page-badge">📄 ${escapeHtml(item.page)}</span>` : ""}</span>
 								<ul class="model-ans-list">
 									${(Array.isArray(item.model) ? item.model : [item.model]).map(m => `<li>${escapeHtml(m)}</li>`).join("")}
 								</ul>
@@ -11628,14 +12158,15 @@ ${sourceSection}
 			if (wrap) wrap.classList.toggle("is-open");
 		}
 
-		function renderCardFeedback(card, isOk, text) {
+		function renderCardFeedback(card, isOk, text, pageRef = "") {
 			const wrap = card.querySelector(".feedback-wrap");
 			const box = card.querySelector(".feedback-box");
 			if (!wrap || !box) return;
 			card.classList.toggle("is-correct", isOk);
 			card.classList.toggle("is-wrong", !isOk);
 			box.className = `feedback-box ${isOk ? "is-correct" : "is-wrong"}`;
-			box.innerHTML = `<span style="display:inline-flex;margin-top:1px;flex-shrink:0;">${isOk ? DEV_ICONS.checkCircle : DEV_ICONS.xCircle}</span><span>${escapeHtml(text)}</span>`;
+			const pageHtml = pageRef ? `<span class="quiz-page-badge">📄 ${escapeHtml(pageRef)}</span>` : "";
+			box.innerHTML = `<span style="display:inline-flex;margin-top:1px;flex-shrink:0;">${isOk ? DEV_ICONS.checkCircle : DEV_ICONS.xCircle}</span><span>${escapeHtml(text)}${pageHtml}</span>`;
 			wrap.classList.add("is-open");
 		}
 
@@ -11653,7 +12184,7 @@ ${sourceSection}
 			const card = document.querySelector(`[data-qid="${itemId}"]`);
 			const ok = sel.value.toUpperCase() === q.ans.toUpperCase();
 			const ansLabel = type === "mcq" ? q.ans : (q.ans.toUpperCase() === "T" ? "صواب" : "خطأ");
-			renderCardFeedback(card, ok, ok ? `إجابة صحيحة (${ansLabel}) — ${q.exp}` : `الإجابة الصحيحة: (${ansLabel}) — ${q.exp}`);
+			renderCardFeedback(card, ok, ok ? `إجابة صحيحة (${ansLabel}) — ${q.exp}` : `الإجابة الصحيحة: (${ansLabel}) — ${q.exp}`, q.page || "");
 		}
 
 		function parseEssayMaxScore(marksStr) {
@@ -11839,7 +12370,7 @@ ${sourceSection}
 					const ok = !!(sel && sel.value.toUpperCase() === item.ans.toUpperCase());
 					const label = isTf ? (item.ans.toUpperCase() === "T" ? "صواب" : "خطأ") : item.ans;
 					if (ok) score++;
-					renderCardFeedback(card, ok, ok ? `صحيح (${label}) — ${item.exp}` : `الإجابة الصحيحة: (${label}) — ${item.exp}`);
+					renderCardFeedback(card, ok, ok ? `صحيح (${label}) — ${item.exp}` : `الإجابة الصحيحة: (${label}) — ${item.exp}`, item.page || "");
 				});
 			};
 
@@ -12413,15 +12944,21 @@ ${sourceSection}
 					};
 
 					voiceRecognition.onresult = (e) => {
+						const joinWords = (a, b) => {
+							if (!a) return b;
+							if (!b) return a;
+							return (/\s$/.test(a) || /^\s/.test(b)) ? (a + b) : (a + " " + b);
+						};
 						let finalPart = "";
 						let interimPart = "";
 						for (let i = 0; i < e.results.length; i++) {
-							const seg = e.results[i][0] ? e.results[i][0].transcript : "";
-							if (e.results[i].isFinal) finalPart += seg;
-							else interimPart += seg;
+							const seg = (e.results[i][0] ? e.results[i][0].transcript : "").trim();
+							if (!seg) continue;
+							if (e.results[i].isFinal) finalPart = joinWords(finalPart, seg);
+							else interimPart = joinWords(interimPart, seg);
 						}
-						const spoken = (committedText + finalPart + interimPart).replace(/\s+/g, " ").trimStart();
-						input.value = (baseText + spoken).trimStart();
+						const spoken = joinWords(joinWords(committedText.trim(), finalPart), interimPart).replace(/\s+/g, " ").trim();
+						input.value = joinWords(baseText.trim(), spoken).trimStart();
 						onComposerInput(input);
 					};
 
@@ -12652,6 +13189,9 @@ ${sourceSection}
 			introTimers = [];
 
 			const splash = document.getElementById("introSplash");
+			const srcOwl = document.getElementById("introSplashOwl");
+			const dstOwl = document.getElementById("heroOwlFrame");
+			const emptyState = document.getElementById("chatEmptyState");
 			document.body.classList.remove("is-intro-active");
 			if (!splash) return;
 
@@ -12659,8 +13199,104 @@ ${sourceSection}
 				splash.classList.add("is-done");
 				return;
 			}
+
+			const canFlyToPerch = Boolean(
+				srcOwl && dstOwl && emptyState && !emptyState.classList.contains("is-hidden")
+			);
+
+			if (!canFlyToPerch) {
+				splash.classList.add("is-exiting");
+				setTimeout(() => splash.classList.add("is-done"), 540);
+				return;
+			}
+
+			const srcRect = srcOwl.getBoundingClientRect();
+			const dstRect = dstOwl.getBoundingClientRect();
+			if (srcRect.width < 10 || dstRect.width < 10) {
+				splash.classList.add("is-exiting");
+				setTimeout(() => splash.classList.add("is-done"), 540);
+				return;
+			}
+
+			// Hide both stationary owls during the flight so there's only 1 continuous flying owl!
+			srcOwl.style.opacity = "0";
+			dstOwl.classList.add("is-awaiting-landing");
+
+			// Create flying owl clone with subtle flapping wings
+			const flyer = document.createElement("div");
+			flyer.className = "flying-intro-owl";
+			flyer.style.width = `${srcRect.width}px`;
+			flyer.style.height = `${srcRect.height}px`;
+			flyer.style.left = "0px";
+			flyer.style.top = "0px";
+			flyer.innerHTML = `
+				<svg class="flying-owl-wing is-left" viewBox="0 0 28 18" fill="none" aria-hidden="true">
+					<path d="M27 9 C20 2, 10 2, 2 8 C8 12, 16 14, 27 12 Z" fill="var(--owl-primary)" opacity="0.88"/>
+				</svg>
+				${renderOwlMark(Math.round(srcRect.width))}
+				<svg class="flying-owl-wing is-right" viewBox="0 0 28 18" fill="none" aria-hidden="true">
+					<path d="M1 9 C8 2, 18 2, 26 8 C20 12, 12 14, 1 12 Z" fill="var(--owl-primary)" opacity="0.88"/>
+				</svg>
+			`;
+			document.body.appendChild(flyer);
+
+			// Start revealing the site behind the flying owl
 			splash.classList.add("is-exiting");
 			setTimeout(() => splash.classList.add("is-done"), 540);
+
+			const sx = srcRect.left + srcRect.width * 0.5;
+			const sy = srcRect.top + srcRect.height * 0.5;
+			const endScale = dstRect.width / srcRect.width;
+			const duration = 740;
+			let startTs = null;
+
+			function animateFlight(ts) {
+				if (startTs === null) startTs = ts;
+				const t = Math.min(1, (ts - startTs) / duration);
+				// Smooth ease-in-out flight curve
+				const ease = t < 0.5
+					? 4 * t * t * t
+					: 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+				// Re-read live destination rect so landing is pixel-exact even if layout shifted
+				const liveDst = dstOwl.getBoundingClientRect();
+				const ex = (liveDst.width > 10 ? liveDst.left + liveDst.width * 0.5 : dstRect.left + dstRect.width * 0.5);
+				const ey = (liveDst.height > 10 ? liveDst.top + liveDst.height * 0.5 : dstRect.top + dstRect.height * 0.5);
+
+				// Graceful swooping arc (lifts slightly upward & curves gently sideways)
+				const arcHeight = Math.max(54, Math.min(110, Math.abs(sy - ey) * 0.35 + 48));
+				const swoopX = Math.sin(t * Math.PI) * 26;
+				const cx = sx + (ex - sx) * ease + swoopX;
+				const cy = sy + (ey - sy) * ease - Math.sin(t * Math.PI) * arcHeight;
+				const scale = 1 + (endScale - 1) * ease;
+				const tilt = Math.sin(t * Math.PI * 2) * 8 * (1 - t * 0.5);
+
+				flyer.style.transform = `translate3d(${(cx - srcRect.width * 0.5).toFixed(2)}px, ${(cy - srcRect.height * 0.5).toFixed(2)}px, 0) scale(${scale.toFixed(4)}) rotate(${tilt.toFixed(2)}deg)`;
+
+				// Fold wings smoothly right before landing
+				if (t > 0.78) {
+					const wingFade = Math.max(0, 1 - (t - 0.78) / 0.22);
+					flyer.querySelectorAll(".flying-owl-wing").forEach(w => { w.style.opacity = wingFade.toFixed(2); });
+				}
+
+				if (t < 1) {
+					requestAnimationFrame(animateFlight);
+				} else {
+					flyer.remove();
+					dstOwl.classList.remove("is-awaiting-landing");
+					dstOwl.classList.add("is-perch-landed");
+					const branch = document.querySelector(".owl-perch-wrap .owl-perch-branch");
+					if (branch) {
+						branch.classList.remove("is-branch-dip");
+						void branch.offsetWidth;
+						branch.classList.add("is-branch-dip");
+						setTimeout(() => branch.classList.remove("is-branch-dip"), 500);
+					}
+					setTimeout(() => dstOwl.classList.remove("is-perch-landed"), 480);
+				}
+			}
+
+			requestAnimationFrame(animateFlight);
 		}
 
 		/* -------------------------------------------------------------------
@@ -13690,8 +14326,19 @@ ${sourceSection}
 			snowRafId = requestAnimationFrame(tickSnow);
 		}
 
+		let owlSnowHitCount = 0;
+		let owlBarrageThreshold = 3 + Math.floor(Math.random() * 4); // 3 to 6 hits triggers snowball storm!
 		let owlRevengeActive = false;
+		let owlThrowCooldownUntil = 0;
+		let owlCalmDownTimer = null;
+		let owlBarrageTimers = [];
 		let owlSplatRaf = null;
+		let owlActiveSplats = [];
+
+		function clearOwlBarrageTimers() {
+			owlBarrageTimers.forEach(clearTimeout);
+			owlBarrageTimers = [];
+		}
 
 		function ensureOwlSplatCanvas() {
 			let cv = document.getElementById("owlSplatCanvas");
@@ -13736,20 +14383,81 @@ ${sourceSection}
 			return false;
 		}
 
+		const OWL_DEFAULT_WELCOME = "كيف يمكنني مساعدتك اليوم؟";
+		const OWL_HIT_LINES_FIRST = [
+			"ايييييييييييي ايش فيك؟",
+			"سلامات مالك",
+			"علامك شمج انا صديقك لاه"
+		];
+		const OWL_HIT_LINES_MULTI = [
+			"لا اله الا الله هلكتني",
+			"لاتخليني احطك فراسي",
+			"لعن بليس عن الوحك تو"
+		];
+		const OWL_HIT_LINES_BARRAGE = [
+			"ويييييييييو ذوقيه المرق",
+			"تريد زياده ولا بسك هههههه؟",
+			"ههههههه ايش رايك تو"
+		];
+		let owlSpeechResetTimer = null;
+
+		function setOwlWelcomeSpeech(line, durationMs = 3200) {
+			const el = document.getElementById("welcomeTitle");
+			if (!el) return;
+			if (owlSpeechResetTimer) {
+				clearTimeout(owlSpeechResetTimer);
+				owlSpeechResetTimer = null;
+			}
+			el.classList.add("is-swapping");
+			setTimeout(() => {
+				el.textContent = line;
+				el.classList.remove("is-swapping");
+			}, 130);
+
+			owlSpeechResetTimer = setTimeout(() => {
+				el.classList.add("is-swapping");
+				setTimeout(() => {
+					el.textContent = OWL_DEFAULT_WELCOME;
+					el.classList.remove("is-swapping");
+				}, 130);
+				owlSpeechResetTimer = null;
+			}, durationMs);
+		}
+
 		function triggerOwlSnowRevenge(owlEl, owlRect) {
 			if (!owlEl) return;
+			const nowMs = performance.now();
+
 			owlEl.classList.add("is-angry-owl");
 			owlEl.classList.remove("is-owl-hit");
 			void owlEl.offsetWidth;
 			owlEl.classList.add("is-owl-hit");
 
-			if (owlRevengeActive) return;
-			owlRevengeActive = true;
+			owlSnowHitCount++;
+			const isBarrage = owlSnowHitCount >= owlBarrageThreshold;
+			const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+			if (isBarrage) {
+				setOwlWelcomeSpeech(pick(OWL_HIT_LINES_BARRAGE), 5600);
+			} else if (owlSnowHitCount === 1) {
+				setOwlWelcomeSpeech(pick(OWL_HIT_LINES_FIRST), 3200);
+			} else {
+				setOwlWelcomeSpeech(pick(OWL_HIT_LINES_MULTI), 3200);
+			}
+
+			// Short cooldown for single throws so rapid multi-hits don't stack awkwardly,
+			// while ALWAYS allowing the 3-6 hit angry barrage to fire immediately!
+			if (!isBarrage && nowMs < owlThrowCooldownUntil) return;
+			owlThrowCooldownUntil = nowMs + (isBarrage ? 1800 : 520);
+
+			if (owlCalmDownTimer) {
+				clearTimeout(owlCalmDownTimer);
+				owlCalmDownTimer = null;
+			}
 
 			const isHero = owlEl.id === "heroOwlFrame";
 			const backBall = isHero ? document.getElementById("owlBackBall") : null;
 
-			setTimeout(() => {
+			const playWindup = () => {
 				if (isHero) {
 					owlEl.classList.remove("is-owl-windup");
 					void owlEl.offsetWidth;
@@ -13760,80 +14468,168 @@ ${sourceSection}
 					void backBall.offsetWidth;
 					backBall.classList.add("is-emerging");
 				}
-			}, 220);
+			};
 
-			setTimeout(() => {
+			const getOwlOrigin = (sideOffset = 14) => {
 				const freshRect = owlEl.getBoundingClientRect();
-				const startX = (freshRect.width ? freshRect.left + freshRect.width * 0.5 : owlRect.left + owlRect.width * 0.5) + 14;
-				const startY = (freshRect.height ? freshRect.top + freshRect.height * 0.45 : owlRect.top + owlRect.height * 0.45) - 6;
-				launchOwlScreenSnowball(startX, startY);
-			}, 640);
+				const r = (freshRect && freshRect.width > 10) ? freshRect : owlRect;
+				return {
+					x: r.left + r.width * 0.5 + sideOffset,
+					y: r.top + r.height * 0.45 - 6
+				};
+			};
 
-			setTimeout(() => {
-				owlEl.classList.remove("is-angry-owl", "is-owl-hit", "is-owl-windup");
-				if (backBall) backBall.classList.remove("is-emerging");
-				owlRevengeActive = false;
-			}, 4800);
+			if (isBarrage) {
+				// 3-6 hits reached -> OWL UNLEASHES A FULL SNOWBALL STORM ALL OVER THE SCREEN!
+				clearOwlBarrageTimers();
+				owlSnowHitCount = 0;
+				owlBarrageThreshold = 3 + Math.floor(Math.random() * 4);
+				owlRevengeActive = true;
+
+				const cv = ensureOwlSplatCanvas();
+				cv.classList.add("is-active");
+				const W = cv.clientWidth || window.innerWidth;
+				const H = cv.clientHeight || window.innerHeight;
+
+				const spots = [
+					[0.50, 0.50, 1.04],
+					[0.24, 0.30, 0.88],
+					[0.76, 0.28, 0.90],
+					[0.22, 0.68, 0.92],
+					[0.78, 0.66, 0.86],
+					[0.48, 0.24, 0.84],
+					[0.35, 0.52, 0.94],
+					[0.66, 0.48, 0.92],
+					[0.52, 0.74, 0.88],
+					[0.18, 0.48, 0.80]
+				];
+
+				owlBarrageTimers.push(setTimeout(playWindup, 140));
+
+				spots.forEach(([rx, ry, scaleMul], idx) => {
+					const tid = setTimeout(() => {
+						if (idx > 0 && idx % 2 === 0) playWindup();
+						const orig = getOwlOrigin(idx % 2 === 0 ? 14 : -14);
+						const tx = Math.max(48, Math.min(W - 48, W * rx + (Math.random() - 0.5) * 32));
+						const ty = Math.max(56, Math.min(H - 56, H * ry + (Math.random() - 0.5) * 32));
+						launchOwlScreenSnowball(orig.x, orig.y, tx, ty, scaleMul);
+					}, 420 + idx * 125);
+					owlBarrageTimers.push(tid);
+				});
+
+				owlCalmDownTimer = setTimeout(() => {
+					owlEl.classList.remove("is-angry-owl", "is-owl-hit", "is-owl-windup");
+					if (backBall) backBall.classList.remove("is-emerging");
+					owlRevengeActive = false;
+					owlCalmDownTimer = null;
+				}, 5600);
+			} else {
+				owlRevengeActive = true;
+				setTimeout(playWindup, 160);
+				setTimeout(() => {
+					const orig = getOwlOrigin(14);
+					launchOwlScreenSnowball(orig.x, orig.y);
+				}, 520);
+
+				owlCalmDownTimer = setTimeout(() => {
+					owlEl.classList.remove("is-angry-owl", "is-owl-hit", "is-owl-windup");
+					if (backBall) backBall.classList.remove("is-emerging");
+					owlRevengeActive = false;
+					owlCalmDownTimer = null;
+				}, 2600);
+			}
 		}
 
-		function launchOwlScreenSnowball(startX, startY) {
+		function launchOwlScreenSnowball(startX, startY, customTargetX = null, customTargetY = null, sizeScale = 1) {
 			const cv = ensureOwlSplatCanvas();
 			cv.classList.add("is-active");
 			const dpr = Math.min(window.devicePixelRatio || 1, 2);
 			const W = cv.clientWidth || window.innerWidth;
 			const H = cv.clientHeight || window.innerHeight;
-			cv.width = Math.round(W * dpr);
-			cv.height = Math.round(H * dpr);
-			const ctx = cv.getContext("2d");
+			if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+				cv.width = Math.round(W * dpr);
+				cv.height = Math.round(H * dpr);
+			}
 
-			const targetX = W * 0.5;
-			const targetY = H * 0.5;
-			const splatBaseR = Math.max(58, Math.min(W, H) * 0.22);
+			const targetX = customTargetX !== null ? customTargetX : W * 0.5;
+			const targetY = customTargetY !== null ? customTargetY : H * 0.5;
+			const splatBaseR = Math.max(50, Math.min(W, H) * 0.20) * sizeScale;
 
 			const splatLobes = [];
 			for (let i = 0; i < 16; i++) {
 				splatLobes.push({ ang: (i / 16) * Math.PI * 2, reach: 0.72 + Math.random() * 0.52 });
 			}
 			const splatDrops = [];
-			for (let i = 0; i < 28; i++) {
+			for (let i = 0; i < 22; i++) {
 				splatDrops.push({
 					ang: Math.random() * Math.PI * 2,
 					targetDist: splatBaseR * (0.75 + Math.random() * 1.15),
-					rad: 2.5 + Math.random() * 8.5,
+					rad: (2.2 + Math.random() * 7.2) * sizeScale,
 					slideRate: 0.35 + Math.random() * 0.75
 				});
 			}
 
-			const flyDuration = 0.42;
-			const holdDuration = 0.85;
-			const slideDuration = 0.95;
-			const fadeDuration = 2.4;
-			const totalDuration = flyDuration + holdDuration + slideDuration + fadeDuration;
-			const startTime = performance.now();
-			let shook = false;
+			owlActiveSplats.push({
+				startX,
+				startY,
+				targetX,
+				targetY,
+				splatBaseR,
+				splatLobes,
+				splatDrops,
+				flyDuration: 0.38,
+				holdDuration: 0.85,
+				slideDuration: 0.95,
+				fadeDuration: 2.35,
+				startTime: null,
+				shook: false
+			});
 
-			if (owlSplatRaf) cancelAnimationFrame(owlSplatRaf);
+			if (!owlSplatRaf) {
+				owlSplatRaf = requestAnimationFrame(tickOwlSplats);
+			}
+		}
 
-			function drawFrame(now) {
-				const elapsed = (now - startTime) / 1000;
-				if (elapsed >= totalDuration) {
-					ctx.clearRect(0, 0, cv.width, cv.height);
+		function tickOwlSplats(now) {
+			const cv = document.getElementById("owlSplatCanvas");
+			if (!cv || owlActiveSplats.length === 0) {
+				if (cv) {
+					const c = cv.getContext("2d");
+					if (c) c.clearRect(0, 0, cv.width, cv.height);
 					cv.classList.remove("is-active");
-					owlSplatRaf = null;
-					return;
 				}
+				owlSplatRaf = null;
+				return;
+			}
 
-				ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-				ctx.clearRect(0, 0, W, H);
-				const isLight = document.documentElement.getAttribute("data-theme") === "light";
+			const dpr = Math.min(window.devicePixelRatio || 1, 2);
+			const W = cv.clientWidth || window.innerWidth;
+			const H = cv.clientHeight || window.innerHeight;
+			const ctx = cv.getContext("2d");
+			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+			ctx.clearRect(0, 0, W, H);
+			const isLight = document.documentElement.getAttribute("data-theme") === "light";
 
-				if (elapsed < flyDuration) {
-					const t = elapsed / flyDuration;
+			// Initialize startTime from rAF timestamp (prevents negative elapsed -> NaN crash!)
+			for (let idx = owlActiveSplats.length - 1; idx >= 0; idx--) {
+				const s = owlActiveSplats[idx];
+				if (s.startTime === null) s.startTime = now;
+				const totalDuration = s.flyDuration + s.holdDuration + s.slideDuration + s.fadeDuration;
+				const elapsed = Math.max(0, (now - s.startTime) / 1000);
+				if (elapsed >= totalDuration) {
+					owlActiveSplats.splice(idx, 1);
+				}
+			}
+
+			// Draw splats on glass first, then incoming flying snowballs on top
+			const drawOne = (s, elapsed) => {
+				if (elapsed < s.flyDuration) {
+					const t = Math.max(0, Math.min(1, elapsed / s.flyDuration));
 					const ease = t * t * (2.2 - 1.2 * t);
-					const x = startX + (targetX - startX) * ease;
+					const x = s.startX + (s.targetX - s.startX) * ease;
 					const arcLift = Math.sin(t * Math.PI) * Math.min(95, H * 0.14);
-					const y = startY + (targetY - startY) * ease - arcLift;
-					const r = 11 + Math.pow(t, 2.15) * (splatBaseR * 0.72);
+					const y = s.startY + (s.targetY - s.startY) * ease - arcLift;
+					const r = Math.max(6, 11 + Math.pow(t, 2.15) * (s.splatBaseR * 0.72));
 
 					ctx.save();
 					ctx.translate(x, y);
@@ -13858,38 +14654,35 @@ ${sourceSection}
 					ctx.fill();
 					ctx.restore();
 				} else {
-					if (!shook) {
-						shook = true;
+					if (!s.shook) {
+						s.shook = true;
 						const ws = document.querySelector(".workspace");
 						if (ws) {
 							ws.classList.remove("is-snow-hit");
 							void ws.offsetWidth;
 							ws.classList.add("is-snow-hit");
-							setTimeout(() => ws.classList.remove("is-snow-hit"), 280);
+							setTimeout(() => ws.classList.remove("is-snow-hit"), 220);
 						}
 					}
 
-					const splatElapsed = elapsed - flyDuration;
+					const splatElapsed = Math.max(0, elapsed - s.flyDuration);
 					const burstT = Math.min(1, splatElapsed / 0.14);
 					const burstEase = 1 - Math.pow(1 - burstT, 3);
-
-					// 1) Hold on glass, 2) smoothly slide down, 3) gradually fade & melt away after sliding
-					const slideT = Math.max(0, Math.min(1, (splatElapsed - holdDuration) / slideDuration));
+					const slideT = Math.max(0, Math.min(1, (splatElapsed - s.holdDuration) / s.slideDuration));
 					const slideEase = slideT < 0.5
 						? 2 * slideT * slideT
 						: 1 - Math.pow(-2 * slideT + 2, 2) / 2;
-					const fadeT = Math.max(0, Math.min(1, (splatElapsed - holdDuration - slideDuration) / fadeDuration));
+					const fadeT = Math.max(0, Math.min(1, (splatElapsed - s.holdDuration - s.slideDuration) / s.fadeDuration));
 					const fadeEase = Math.pow(1 - fadeT, 2.2);
 					const slideY = slideEase * 74 + fadeT * 18;
-					const meltScale = 1 - fadeT * 0.12;
-					const alpha = fadeEase;
+					const meltScale = Math.max(0.5, 1 - fadeT * 0.12);
 
 					ctx.save();
-					ctx.globalAlpha = alpha * 0.94;
-					ctx.translate(targetX, targetY + slideY);
+					ctx.globalAlpha = Math.max(0, fadeEase * 0.94);
+					ctx.translate(s.targetX, s.targetY + slideY);
 					ctx.scale(meltScale, meltScale);
 
-					for (const d of splatDrops) {
+					for (const d of s.splatDrops) {
 						const dist = d.targetDist * (0.35 + 0.65 * burstEase);
 						const dx = Math.cos(d.ang) * dist;
 						const dy = Math.sin(d.ang) * dist + slideY * d.slideRate * 0.35;
@@ -13900,7 +14693,7 @@ ${sourceSection}
 						ctx.fill();
 					}
 
-					const curR = splatBaseR * (0.76 + 0.28 * burstEase);
+					const curR = Math.max(12, s.splatBaseR * (0.76 + 0.28 * burstEase));
 					const sGrad = ctx.createRadialGradient(-curR * 0.15, -curR * 0.18, curR * 0.08, 0, 0, curR * 1.18);
 					sGrad.addColorStop(0, "#ffffff");
 					sGrad.addColorStop(0.72, isLight ? "#eef2f6" : "#f1f5f9");
@@ -13909,7 +14702,7 @@ ${sourceSection}
 					ctx.shadowBlur = 22;
 					ctx.fillStyle = sGrad;
 					ctx.beginPath();
-					const pts = splatLobes.map(l => ({
+					const pts = s.splatLobes.map(l => ({
 						x: Math.cos(l.ang) * curR * l.reach,
 						y: Math.sin(l.ang) * curR * l.reach
 					}));
@@ -13925,11 +14718,26 @@ ${sourceSection}
 					ctx.fill();
 					ctx.restore();
 				}
+			};
 
-				owlSplatRaf = requestAnimationFrame(drawFrame);
+			// Pass 1: already splatted snow on glass
+			for (const s of owlActiveSplats) {
+				const elapsed = Math.max(0, (now - s.startTime) / 1000);
+				if (elapsed >= s.flyDuration) drawOne(s, elapsed);
+			}
+			// Pass 2: incoming flying snowballs on top
+			for (const s of owlActiveSplats) {
+				const elapsed = Math.max(0, (now - s.startTime) / 1000);
+				if (elapsed < s.flyDuration) drawOne(s, elapsed);
 			}
 
-			owlSplatRaf = requestAnimationFrame(drawFrame);
+			if (owlActiveSplats.length > 0) {
+				owlSplatRaf = requestAnimationFrame(tickOwlSplats);
+			} else {
+				ctx.clearRect(0, 0, cv.width, cv.height);
+				cv.classList.remove("is-active");
+				owlSplatRaf = null;
+			}
 		}
 
 		function setSnowActive(enabled) {
