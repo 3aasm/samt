@@ -9047,7 +9047,15 @@ ${sourceSection}
 			userParts.push({ text: currentPrompt });
 			history.push({ role: "user", parts: userParts });
 
-			const systemInstruction = "أنت Samt Ai، مساعد ذكي عربي سريع وواضح ومباشر. أجب بإيجاز ومنهجية وتنسيق نظيف مع الحرص على وجود مسافات واضحة بين جميع الكلمات وعدم التصاقها أبداً. في نهاية كل إجابة مفيدة، اختم بسطر واحد لطيف ومختصر تسأل فيه المستخدم إن كان لديه سؤال حول أي نقطة معيّنة، مع تذكيره بأنه يمكنه تحديد أي جزء من النص وسؤالك عنه مباشرة.";
+			let owlMemoryNote = " كما أنك تمثل شخصية بومة Samt Ai اللطيفة الجالسة على الغصن وسط الثلج في الصفحة الرئيسية؛ وإذا سألك المستخدم عن الثلج أو لماذا تغضب وتحمرّ عيناك عند رميك بالثلج فردّ عليه بمرح وخفة دم.";
+			if (owlSnowMemory.totalHits > 0) {
+				const barrageNote = owlSnowMemory.barrageCount > 0
+					? `، وقد غضبتَ بشدة وأمطرتَ شاشته بعاصفة من كرات الثلج (${owlSnowMemory.barrageCount} مرة)`
+					: "، وقد احمرّت عيناك ورميتَ عليه كرة ثلج على شاشته";
+				const lineNote = owlSnowMemory.lastLineSpoken ? ` وقلت له وقتها: «${owlSnowMemory.lastLineSpoken}»` : "";
+				owlMemoryNote = ` معلومة حيّة تتذكرها من هذه الجلسة: المستخدم رماك فعلاً بكرات الثلج (${owlSnowMemory.totalHits} مرة${barrageNote}${lineNote}). لا تذكر موضوع الثلج من نفسك إذا كان سؤاله عادياً أو دراسياً، أما إذا سألك عن الثلج أو لماذا عصّبت أو احمرّت عيناك أو اعتذر منك أو تحدّاك، فتفاعل معه بخفة دم ومرح كأنك تتذكر تماماً ما فعله وعدد المرات التي رماك فيها!`;
+			}
+			const systemInstruction = "أنت Samt Ai، مساعد ذكي عربي سريع وواضح ومباشر. أجب بإيجاز ومنهجية وتنسيق نظيف مع الحرص على وجود مسافات واضحة بين جميع الكلمات وعدم التصاقها أبداً. في نهاية كل إجابة مفيدة، اختم بسطر واحد لطيف ومختصر تسأل فيه المستخدم إن كان لديه سؤال حول أي نقطة معيّنة، مع تذكيره بأنه يمكنه تحديد أي جزء من النص وسؤالك عنه مباشرة." + owlMemoryNote;
 
 			return await callSamtAIStream({
 				contents: history,
@@ -14463,6 +14471,7 @@ ${sourceSection}
 
 		let owlSnowHitCount = 0;
 		let owlBarrageThreshold = 3 + Math.floor(Math.random() * 4); // 3 to 6 hits triggers snowball storm!
+		let owlSnowMemory = { totalHits: 0, barrageCount: 0, lastLineSpoken: "", lastHitAt: 0 };
 		let owlRevengeActive = false;
 		let owlThrowCooldownUntil = 0;
 		let owlCalmDownTimer = null;
@@ -14571,13 +14580,15 @@ ${sourceSection}
 			owlSnowHitCount++;
 			const isBarrage = owlSnowHitCount >= owlBarrageThreshold;
 			const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-			if (isBarrage) {
-				setOwlWelcomeSpeech(pick(OWL_HIT_LINES_BARRAGE), 5600);
-			} else if (owlSnowHitCount === 1) {
-				setOwlWelcomeSpeech(pick(OWL_HIT_LINES_FIRST), 3200);
-			} else {
-				setOwlWelcomeSpeech(pick(OWL_HIT_LINES_MULTI), 3200);
-			}
+			const chosenLine = isBarrage
+				? pick(OWL_HIT_LINES_BARRAGE)
+				: (owlSnowHitCount === 1 ? pick(OWL_HIT_LINES_FIRST) : pick(OWL_HIT_LINES_MULTI));
+			setOwlWelcomeSpeech(chosenLine, isBarrage ? 5600 : 3200);
+
+			owlSnowMemory.totalHits++;
+			if (isBarrage) owlSnowMemory.barrageCount++;
+			owlSnowMemory.lastLineSpoken = chosenLine;
+			owlSnowMemory.lastHitAt = Date.now();
 
 			// Short cooldown for single throws so rapid multi-hits don't stack awkwardly,
 			// while ALWAYS allowing the 3-6 hit angry barrage to fire immediately!
