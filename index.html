@@ -8632,11 +8632,12 @@
 		/* -------------------------------------------------------------------
 		   3C. REAL GEMINI AI ENGINE (Direct Browser CORS-Enabled + Proxy Support)
 		   ------------------------------------------------------------------- */
-		function extractGeminiText(json) {
+		function extractGeminiText(json, preserveWhitespace = false) {
 			const cand = json && json.candidates && json.candidates[0];
 			const parts = cand && cand.content && cand.content.parts;
 			if (!Array.isArray(parts)) return "";
-			return parts.map(p => p.text || "").join("").trim();
+			const raw = parts.map(p => p.text || "").join("");
+			return preserveWhitespace ? raw : raw.trim();
 		}
 
 		let lastAiErrorMessage = "";
@@ -8814,7 +8815,7 @@
 							if (!jsonStr || jsonStr === "[DONE]") continue;
 							try {
 								const parsed = JSON.parse(jsonStr);
-								const delta = extractGeminiText(parsed);
+								const delta = extractGeminiText(parsed, true);
 								if (delta) {
 									fullText += delta;
 									if (onChunk) onChunk(fullText, model);
