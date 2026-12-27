@@ -1121,8 +1121,31 @@
 			opacity: 1;
 		}
 
+		/* Mobile Topbar Left Slot: Shows User Account in Blank Chat, Swaps to New Chat Once Chat Starts */
+		.topbar-mobile-account-btn {
+			padding: 0;
+			border-radius: 999px;
+		}
+
+		.topbar-mobile-account-btn .user-avatar-circle {
+			width: 30px;
+			height: 30px;
+			font-size: 12.5px;
+		}
+
+		@media (max-width: 1023px) {
+			#topbarLeftActions:not(.is-chat-active) #topbarNewChatBtn {
+				display: none;
+			}
+
+			#topbarLeftActions.is-chat-active #topbarMobileAccountBtn {
+				display: none;
+			}
+		}
+
 		@media (min-width: 1024px) {
-			.topbar-chat-title {
+			.topbar-chat-title,
+			#topbarMobileAccountBtn {
 				display: none !important;
 			}
 
@@ -6772,8 +6795,17 @@
 
 				<span id="topbarChatTitle" class="topbar-chat-title" aria-live="polite"></span>
 
-				<div class="topbar-group">
-					<button type="button" class="icon-btn trigger-pen" onclick="createNewChat()"
+				<div id="topbarLeftActions" class="topbar-group">
+					<button type="button" id="topbarMobileAccountBtn" class="icon-btn topbar-mobile-account-btn"
+						onclick="onSidebarAccountClick(event)" title="حسابي" aria-label="حسابي">
+						<span class="user-avatar-circle">
+							<svg class="dev-icon dev-icon-sm" viewBox="0 0 24 24">
+								<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+								<circle cx="12" cy="7" r="4" />
+							</svg>
+						</span>
+					</button>
+					<button type="button" id="topbarNewChatBtn" class="icon-btn trigger-pen" onclick="createNewChat()"
 						title="محادثة جديدة (Alt+N)" aria-label="محادثة جديدة">
 						<svg class="dev-icon dev-icon-lg" viewBox="0 0 24 24">
 							<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
@@ -7994,6 +8026,23 @@
 		   3B. FIREBASE AUTHENTICATION & FIRESTORE CLOUD SYNC (INSTANT MOBILE CACHE)
 		   ------------------------------------------------------------------- */
 		const CACHED_USER_KEY = "samt_ai_cached_user_v1";
+		let lastAuthUid = null;
+
+		function resetLocalWorkspaceForSession() {
+			clearTimeout(cloudSyncTimer);
+			stopStreamingIfActive();
+			closeDedicatedPages();
+			deletedChatBackup = null;
+			editingUserMsgIdx = null;
+			try { localStorage.removeItem(STORAGE_KEY); } catch (e) { }
+			const fresh = createFreshBlankChatObj();
+			chats = [fresh];
+			activeChatId = fresh.id;
+			saveState(true);
+			renderSidebar();
+			renderChatMessages(fresh);
+			updateSendButtonState();
+		}
 
 		function loadCachedUserSnapshot() {
 			try {
@@ -8024,6 +8073,7 @@
 			const cached = loadCachedUserSnapshot();
 			if (cached && !currentUser) {
 				currentUser = cached;
+				lastAuthUid = cached.uid;
 				renderAuthUI();
 			}
 
@@ -8043,9 +8093,22 @@
 				} catch (e) { }
 
 				fbAuth.onAuthStateChanged(async (user) => {
+					const prevUid = lastAuthUid;
+					const nextUid = user ? user.uid : null;
+					lastAuthUid = nextUid;
 					currentUser = user || null;
 					saveCachedUserSnapshot(currentUser);
 					renderAuthUI();
+
+					if (!nextUid && prevUid) {
+						// Signed out or session ended -> wipe previous account's messages from device!
+						resetLocalWorkspaceForSession();
+						return;
+					}
+					if (nextUid && prevUid && nextUid !== prevUid) {
+						// Switched to a different account -> clear previous account's local chats before syncing!
+						resetLocalWorkspaceForSession();
+					}
 					if (currentUser) {
 						await syncUserProfileAndChats();
 					}
@@ -8226,6 +8289,7 @@
 
 		function renderAuthUI() {
 			const topBtn = document.getElementById("topbarAuthBtn");
+			const mobAccBtn = document.getElementById("topbarMobileAccountBtn");
 			const sideCard = document.getElementById("sidebarAccountCard");
 			const accPopAvatar = document.getElementById("accPopAvatar");
 			const accPopName = document.getElementById("accPopName");
@@ -8238,6 +8302,11 @@
 					topBtn.classList.add("is-avatar-only");
 					topBtn.title = info.displayName;
 					topBtn.innerHTML = `<span class="user-avatar-circle">${info.avatarHtml}</span>`;
+				}
+				if (mobAccBtn) {
+					mobAccBtn.title = info.displayName;
+					mobAccBtn.setAttribute("aria-label", info.displayName);
+					mobAccBtn.innerHTML = `<span class="user-avatar-circle">${info.avatarHtml}</span>`;
 				}
 				if (accPopAvatar) accPopAvatar.innerHTML = info.avatarHtml;
 				if (accPopName) accPopName.textContent = info.displayName;
@@ -8277,6 +8346,11 @@
 						</svg>
 						<span class="auth-pill-text">تسجيل الدخول</span>
 					`;
+				}
+				if (mobAccBtn) {
+					mobAccBtn.title = "تسجيل الدخول";
+					mobAccBtn.setAttribute("aria-label", "تسجيل الدخول");
+					mobAccBtn.innerHTML = `<span class="user-avatar-circle"><svg class="dev-icon dev-icon-sm" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>`;
 				}
 				if (sideCard) {
 					sideCard.innerHTML = `
@@ -8484,10 +8558,12 @@
 						renderAuthUI();
 					}
 					closeModal("authModal");
+					replayIntroOwlSplash();
 					showToast(`مرحباً بك${name ? " يا " + name : ""} في Samt Ai`, "sage");
 				} else {
 					await fbAuth.signInWithEmailAndPassword(email, password);
 					closeModal("authModal");
+					replayIntroOwlSplash();
 					showToast("تم تسجيل الدخول بنجاح", "sage");
 				}
 				document.getElementById("authPasswordInput").value = "";
@@ -8508,6 +8584,7 @@
 				const provider = new firebase.auth.GoogleAuthProvider();
 				await fbAuth.signInWithPopup(provider);
 				closeModal("authModal");
+				replayIntroOwlSplash();
 				showToast("تم تسجيل الدخول بحساب Google", "sage");
 			} catch (err) {
 				showAuthError(mapFirebaseAuthError(err));
@@ -8535,11 +8612,18 @@
 
 		async function signOutUser() {
 			closeAccountPopover();
+			closeModal("profileModal");
+			closeMobileSidebar();
+			replayIntroOwlSplash();
 			saveCachedUserSnapshot(null);
+			lastAuthUid = null;
+			currentUser = null;
+			resetLocalWorkspaceForSession();
+			renderAuthUI();
 			if (!fbAuth) return;
 			try {
 				await fbAuth.signOut();
-				showToast("تم تسجيل الخروج بنجاح", "neutral");
+				showToast("تم تسجيل الخروج ومسح الجلسة المحلية بنجاح", "neutral");
 			} catch (e) {
 				showToast("حدث خطأ أثناء تسجيل الخروج", "danger");
 			}
@@ -11515,8 +11599,10 @@ ${sourceSection}
 
 		function syncTopbarChatTitle(chat) {
 			const el = document.getElementById("topbarChatTitle");
+			const leftActions = document.getElementById("topbarLeftActions");
+			const hasMsgs = Boolean(chat && chat.messages && chat.messages.length > 0);
+			if (leftActions) leftActions.classList.toggle("is-chat-active", hasMsgs);
 			if (!el) return;
-			const hasMsgs = chat && chat.messages && chat.messages.length > 0;
 			if (hasMsgs && chat.title) {
 				el.textContent = chat.title;
 				el.classList.add("is-visible");
@@ -13177,6 +13263,23 @@ ${sourceSection}
 
 		let introTimers = [];
 		let introFinished = false;
+
+		function replayIntroOwlSplash() {
+			const splash = document.getElementById("introSplash");
+			const owlMount = document.getElementById("introSplashOwl");
+			const dstOwl = document.getElementById("heroOwlFrame");
+			if (!splash || !owlMount) return;
+			introTimers.forEach(clearTimeout);
+			introTimers = [];
+			introFinished = false;
+			owlMount.style.opacity = "";
+			if (dstOwl) dstOwl.classList.remove("is-awaiting-landing", "is-perch-landed");
+			document.querySelectorAll(".flying-intro-owl").forEach(el => el.remove());
+			splash.classList.remove("is-show-owl", "is-show-name", "is-closing-eyes", "is-exiting", "is-done");
+			document.body.classList.add("is-intro-active");
+			void splash.offsetWidth;
+			runIntroSplash();
+		}
 
 		function runIntroSplash() {
 			const splash = document.getElementById("introSplash");
