@@ -34,7 +34,7 @@
 	<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 	<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
 	<link
-		href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+		href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
 		rel="stylesheet">
 
 	<!-- Firebase SDK (Auth + Cloud Firestore) — deferred so mobile renders instantly -->
@@ -139,8 +139,8 @@
 		}
 
 		:root {
-			--font-sans: 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-			--font-brand: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+			--font-sans: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+			--font-brand: 'Plus Jakarta Sans', 'Cairo', sans-serif;
 			--font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
 			--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -390,13 +390,23 @@
 		}
 
 		@keyframes owlWingFlapL {
-			from { transform: rotate(22deg) scaleY(0.85); }
-			to { transform: rotate(-30deg) scaleY(1.05); }
+			from {
+				transform: rotate(22deg) scaleY(0.85);
+			}
+
+			to {
+				transform: rotate(-30deg) scaleY(1.05);
+			}
 		}
 
 		@keyframes owlWingFlapR {
-			from { transform: rotate(-22deg) scaleY(0.85); }
-			to { transform: rotate(30deg) scaleY(1.05); }
+			from {
+				transform: rotate(-22deg) scaleY(0.85);
+			}
+
+			to {
+				transform: rotate(30deg) scaleY(1.05);
+			}
 		}
 
 		.owl-hero-frame.is-awaiting-landing {
@@ -409,10 +419,21 @@
 		}
 
 		@keyframes owlPerchSettle {
-			0% { transform: translate3d(0, -5px, 0) scale(1.04, 0.96); }
-			40% { transform: translate3d(0, 3px, 0) scale(1.03, 0.94); }
-			74% { transform: translate3d(0, -1.5px, 0) scale(0.99, 1.02); }
-			100% { transform: translate3d(0, 0, 0) scale(1, 1); }
+			0% {
+				transform: translate3d(0, -5px, 0) scale(1.04, 0.96);
+			}
+
+			40% {
+				transform: translate3d(0, 3px, 0) scale(1.03, 0.94);
+			}
+
+			74% {
+				transform: translate3d(0, -1.5px, 0) scale(0.99, 1.02);
+			}
+
+			100% {
+				transform: translate3d(0, 0, 0) scale(1, 1);
+			}
 		}
 
 		.owl-perch-branch.is-branch-dip {
@@ -420,10 +441,21 @@
 		}
 
 		@keyframes owlBranchDip {
-			0% { transform: translateY(0); }
-			36% { transform: translateY(2.6px) scaleY(0.96); }
-			72% { transform: translateY(-0.8px); }
-			100% { transform: translateY(0); }
+			0% {
+				transform: translateY(0);
+			}
+
+			36% {
+				transform: translateY(2.6px) scaleY(0.96);
+			}
+
+			72% {
+				transform: translateY(-0.8px);
+			}
+
+			100% {
+				transform: translateY(0);
+			}
 		}
 
 		.app-shell {
